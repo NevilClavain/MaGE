@@ -43,8 +43,35 @@ void ModuleImpl::run(void)
 	StreamedOpenEnv::run();
 
 	auto dataCloud{ mage::rendering::Datacloud::getInstance() };
+
+	auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
 	
 	/////////////////////////////////////////////////////
+
+	{
+		const auto raptorEntity{ streamerSystemInstance->getSceneEntityById("raptor_Entity")};
+		if( raptorEntity )
+		{
+			const auto& animations_aspect{ raptorEntity->aspectAccess(core::animationsAspect::id) };
+
+			const auto currentAnimationId{ animations_aspect.getComponent<std::string>("eg.std.currentAnimationId")->getPurpose() };
+
+			const auto currentAnimationTicksDuration{ animations_aspect.getComponent<double>("eg.std.currentAnimationTicksDuration")->getPurpose() };
+			const auto currentAnimationSecondsDuration{ animations_aspect.getComponent<double>("eg.std.currentAnimationSecondsDuration")->getPurpose() };
+			const auto currentAnimationTicksProgress{ animations_aspect.getComponent<double>("eg.std.currentAnimationTicksProgress")->getPurpose() };
+			const auto currentAnimationSecondsProgress{ animations_aspect.getComponent<double>("eg.std.currentAnimationSecondsProgress")->getPurpose() };
+
+
+			dataCloud->updateDataValue<std::string>("app.current_animation.id", currentAnimationId);
+
+			dataCloud->updateDataValue<double>("app.current_animation.ticks_duration", currentAnimationTicksDuration);
+			dataCloud->updateDataValue<double>("app.current_animation.ticks_progress", currentAnimationTicksProgress);
+
+			dataCloud->updateDataValue<double>("app.current_animation.seconds_duration", currentAnimationSecondsDuration);
+			dataCloud->updateDataValue<double>("app.current_animation.seconds_progress", currentAnimationSecondsProgress);
+		}
+	}
+
 
 	{
 		// compute directional light cartesian coords
@@ -53,9 +80,6 @@ void ModuleImpl::run(void)
 		mage::core::maths::Real4Vector light_cartesian;
 		mage::core::maths::sphericaltoCartesian(light_spherical, light_cartesian);
 		dataCloud->updateDataValue<maths::Real4Vector>("mage.scene.light0.dir", light_cartesian);
-
-
-		auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
 
 		streamerSystemInstance->updateLightDirection(mage::core::maths::Real3Vector(light_cartesian[0], light_cartesian[1], light_cartesian[2]));
 	}

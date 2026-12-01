@@ -963,6 +963,8 @@ namespace mage
 		void parseCombiner(Combiners p_combiner, const std::string& p_jsonsource);
         
 
+		core::Entity* getSceneEntityById(const std::string& p_entity_id) const;
+
 
 		void buildRendergraphPart(const RendergraphBlueprint& p_blueprint, const std::string& p_parentEntityId, int p_w_width, int p_w_height, float p_characteristics_v_width, float p_characteristics_v_height);
 

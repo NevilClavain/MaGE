@@ -69,6 +69,8 @@
 #include "entitygraph_helpers.h"
 #include "renderingpasses_helpers.h"
 
+#include "streamersystem.h"
+
 using namespace mage;
 using namespace mage::core;
 using namespace mage::rendering;
@@ -91,11 +93,18 @@ void ModuleImpl::init(const std::string p_appWindowsEntityName)
 
 	const auto dataCloud{ mage::rendering::Datacloud::getInstance() };
 
+	dataCloud->registerData<std::string>("app.current_animation.id");
+	dataCloud->registerData<double>("app.current_animation.ticks_progress");
+	dataCloud->registerData<double>("app.current_animation.seconds_progress");
+	dataCloud->registerData<double>("app.current_animation.ticks_duration");
+	dataCloud->registerData<double>("app.current_animation.seconds_duration");
+
+
+
 	auto sysEngine{ SystemEngine::getInstance() };
 
 	// dataprint system filters
 	const auto dataPrintSystem{ sysEngine->getSystem<mage::DataPrintSystem>(dataPrintSystemSlot) };
-
 
 	const std::vector<std::string>& resources_system_event_filter = { "mage","resourcesystem" };
 	dataPrintSystem->addDatacloudFilter(resources_system_event_filter);
@@ -106,20 +115,52 @@ void ModuleImpl::init(const std::string p_appWindowsEntityName)
 	const std::vector<std::string>& app_curr_animation_filter = { "app","current_animation" };
 	dataPrintSystem->addDatacloudFilter(app_curr_animation_filter);
 
+
 	//const std::vector<std::string>& mage_timings_filter = { "mage","timings" };
 	//dataPrintSystem->addDatacloudFilter(mage_timings_filter);
 
 	///////////////////////////
 
+	auto now = std::chrono::system_clock::now();
+	auto now_c = std::chrono::system_clock::to_time_t(now);
+	const int time_based_seed{ static_cast<int>(now_c) };
+	m_random_engine.seed(time_based_seed);
+
+	///////////////////////////
 
 	d3d11_system_events();
 	resource_system_events();
+	animation_system_events();
 
 	//////////////////////////
 
 }
 
 
+void ModuleImpl::animation_system_events()
+{
+	// register to animation system events
+	const AnimationsSystem::Callback cb
+	{
+		[&, this](AnimationSystemEvent p_event, const std::string& /*p_entityId*/, const std::string& /*p_animationName*/)
+		{
+			switch (p_event)
+			{
+				case AnimationSystemEvent::ANIMATION_START:
+					break;
+
+				case AnimationSystemEvent::ANIMATION_END:
+
+					choose_animation();
+					break;
+			}
+		}
+	};
+
+	const auto sysEngine{ SystemEngine::getInstance() };
+	const auto animationsSystem{ sysEngine->getSystem<mage::AnimationsSystem>(animationsSystemSlot) };
+	animationsSystem->registerSubscriber(cb);
+}
 
 
 
@@ -157,7 +198,25 @@ void ModuleImpl::resource_system_events()
 					break;
 
 				case ResourceSystemEvent::RESOURCE_MESHE_LOAD_SUCCESS:
-					_MAGE_DEBUG(eventsLogger, "RECV EVENT -> RESOURCE_MESHE_LOAD_SUCCESS : " + p_resourceName);								
+					_MAGE_DEBUG(eventsLogger, "RECV EVENT -> RESOURCE_MESHE_LOAD_SUCCESS : " + p_resourceName);
+
+					if ("raptor.fbx" == p_resourceName)
+					{
+						auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
+						const auto raptorEntity{ streamerSystemInstance->getSceneEntityById("raptor_Entity") };
+
+						const auto& resources_aspect{ raptorEntity->aspectAccess(core::resourcesAspect::id) };
+
+						const auto& meshe_comp{ resources_aspect.getComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe") };
+
+						const auto& meshe_descr{ meshe_comp->getPurpose() };
+						const TriangleMeshe& meshe{ meshe_descr.second };
+
+						m_raptor_animations = meshe.getAnimationsKeys();
+						m_distribution = new std::uniform_int_distribution<int>(0, m_raptor_animations.size() - 1);
+
+						choose_animation();
+					}
 					break;
 			}
 		}
@@ -166,6 +225,30 @@ void ModuleImpl::resource_system_events()
 	const auto sysEngine{ SystemEngine::getInstance() };
 	const auto resourceSystem{ sysEngine->getSystem<mage::ResourceSystem>(resourceSystemSlot) };
 	resourceSystem->registerSubscriber(rs_cb);
+}
+
+void ModuleImpl::choose_animation()
+{
+
+	int anim_index = (*m_distribution)(m_random_engine);
+	std::vector<std::string> anims_names;
+
+	for (const auto& e : m_raptor_animations)
+	{
+		anims_names.push_back(e.first);
+	}
+
+	const std::string choosen_anim{ anims_names.at(anim_index) };
+
+	auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
+	const auto raptorEntity{ streamerSystemInstance->getSceneEntityById("raptor_Entity") };
+
+	
+	auto& anims_aspect{ raptorEntity->aspectAccess(core::animationsAspect::id) };
+	auto& animationsIdList{ anims_aspect.getComponent<std::list<std::string>>("eg.std.animationsIdList")->getPurpose() };
+
+	animationsIdList.push_back(choosen_anim);
+
 }
 
 void ModuleImpl::d3d11_system_events()

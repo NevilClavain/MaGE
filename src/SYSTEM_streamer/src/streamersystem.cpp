@@ -2102,3 +2102,15 @@ void StreamerSystem::setCharacteristicsViewSize(float p_characteristics_v_width,
     m_characteristics_v_width = p_characteristics_v_width;
     m_characteristics_v_height = p_characteristics_v_height;
 }
+
+core::Entity* StreamerSystem::getSceneEntityById(const std::string& p_entity_id) const
+{ 
+    if(m_scene_entities.count(p_entity_id))
+    {
+        return m_scene_entities.at(p_entity_id);
+    }
+    else
+    {
+		return nullptr;
+	}
+}
