@@ -642,7 +642,7 @@
 
                 "x_direct_value": {
                   "descr": "raptor_Entity pos in x part II",
-                  "value": -35
+                  "value": -42
                 },
 
                 "y_datacloud_value": {
@@ -652,7 +652,7 @@
 
                 "z_direct_value": {
                   "descr": "raptor_Entity pos in z part II",
-                  "value": -50
+                  "value": -52
                 }
               },
 
