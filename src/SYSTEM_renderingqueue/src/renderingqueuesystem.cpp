@@ -65,32 +65,26 @@ m_localLogger("RenderingQueueSystem", mage::core::logger::Configuration::getInst
 		{
 			if (mage::core::EntitygraphEvents::ENTITYGRAPHNODE_REMOVED == p_event)
 			{		
-				rendering::Queue* current_queue{ nullptr };
+				// Search parent hierarchy for a rendering queue
+				core::Entity* curr_parent{ p_removed_entity.getParent() };
 
-				for (auto it = m_entitygraph.preBegin(); it != m_entitygraph.preEnd(); ++it)
+				while (curr_parent)
 				{
-					const auto current_entity{ it->data() };
-					const auto currEntityId{ current_entity->getId() };
-
-					if (current_entity->hasAspect(mage::core::renderingAspect::id))
+					if (curr_parent->hasAspect(mage::core::renderingAspect::id))
 					{
-						const auto& rendering_aspect{ current_entity->aspectAccess(mage::core::renderingAspect::id) };
+						const auto& rendering_aspect{ curr_parent->aspectAccess(mage::core::renderingAspect::id) };
 
 						const auto rendering_queues_list{ rendering_aspect.getComponentsByType<rendering::Queue>() };
 						if (rendering_queues_list.size() > 0)
 						{
 							auto& renderingQueue{ rendering_queues_list.at(0)->getPurpose() };
-							current_queue = &renderingQueue;
+
+							// found the parent entity with a rendering queue
+							removeFromRenderingQueue(p_removed_entity.getId(), renderingQueue);
+							break;
 						}
 					}
-
-					if (currEntityId == p_removed_entity.getId() && 
-						current_queue)
-					{
-						// found the entity that will be removed...
-
-						removeFromRenderingQueue(p_removed_entity.getId(), *current_queue);
-					}
+					curr_parent = curr_parent->getParent();
 				}
 			}
 		}
