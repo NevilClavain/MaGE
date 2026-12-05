@@ -196,7 +196,7 @@ void mage::helpers::installShadowsRendering(mage::core::Entitygraph& p_entitygra
 			{"lookatJointAnim.gettargetpos", "lookat_gettargetpos"},
 
 		},
-		helpers::makeLookatJointAnimator())
+		helpers::makeLookatEntityJointAnimator())
 	);
 
 	helpers::plugCamera(p_entitygraph, p_shadows_rendering_params.orthogonal_projection, p_shadows_rendering_params.shadowmap_lookatJoint_entity_id, p_shadows_rendering_params.shadowmap_camera_entity_id);
@@ -231,10 +231,12 @@ void mage::helpers::installShadowsRendering(mage::core::Entitygraph& p_entitygra
 
 	for (auto& shadowSourceEntity : p_shadows_rendering_params.shadow_source_entites)
 	{
-		for (auto& config : shadowSourceEntity.channelsRendering.configs)
-		{
-			config.second.textures_ptr_list.push_back(sm_texture_ptr);
-		}
+		//for (auto& config : shadowSourceEntity.channelsRendering.configs)
+		//{
+		//	config.second.textures_ptr_list.push_back(sm_texture_ptr);
+		//}
+		shadowSourceEntity.channelsRendering.configs.at("bufferRendering_Scene_ShadowsChannel_Queue_Entity").textures_ptr_list.push_back(sm_texture_ptr);
+		// hardcoded value :(
 
 		renderingHelper->registerToQueues(p_entitygraph, shadowSourceEntity.entity, shadowSourceEntity.channelsRendering);
 	}

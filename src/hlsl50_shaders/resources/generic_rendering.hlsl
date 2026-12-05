@@ -47,46 +47,72 @@ float3 computePixelColorFromDirectionalLight(float3 p_light_dir, float3 p_world_
     return litpixel_color;
 }
 
-float randomForShadows(float2 uv)
+
+float computeShadowsBinary(float p_bias, float p_current_depth, float3 p_projected_pos_secondaryview, Texture2D p_shadowMap, SamplerState p_shadowMapSampler)
 {
-    return frac(sin(dot(uv, float2(12.9898, 78.233))) * 43758.5453);
+    // compute text coord in shadow map, from projected_pos_secondaryview
+    float2 shadowmap_texcoords;
+    shadowmap_texcoords.x = (p_projected_pos_secondaryview.x + 1.0) / 2.0;
+    shadowmap_texcoords.y = 1.0 - (p_projected_pos_secondaryview.y + 1.0) / 2.0;
+        
+    if (shadowmap_texcoords.y > 1.0 || shadowmap_texcoords.y < 0.0)
+    {
+        return 1.0;
+    }
+
+    if (shadowmap_texcoords.x > 1.0 || shadowmap_texcoords.x < 0.0)
+    {
+        return 1.0;
+    }
+        
+    float shadow = 0.0;
+    float shadowmap_depth = p_shadowMap.Sample(p_shadowMapSampler, shadowmap_texcoords);
+                
+    if (p_current_depth + p_bias > shadowmap_depth)
+    {
+        shadow = 1.0;
+    }
+        
+    return shadow;
 }
 
-// compute shadow mask value with help of shadow map
-float computeShadows(float p_current_depth, float2 p_projected_pos_secondaryview, Texture2D p_shadowMap, SamplerState p_shadowMapSampler, int p_shadowmapResol)
+float computeShadowsPcf(float p_bias, float p_current_depth, float3 p_projected_pos_secondaryview, Texture2D p_shadowMap, SamplerState p_shadowMapSampler)
 {
-    float mask_val = 1.0;
-    
     // compute text coord in shadow map, from projected_pos_secondaryview
-    float2 shadowmap_texcoords;    
+    float2 shadowmap_texcoords;
     shadowmap_texcoords.x = (p_projected_pos_secondaryview.x + 1.0) / 2.0;
     shadowmap_texcoords.y = 1.0 - (p_projected_pos_secondaryview.y + 1.0) / 2.0;
     
-    if (shadowmap_texcoords.x >= 0.0 && shadowmap_texcoords.x <= 1.0 && shadowmap_texcoords.y >= 0.0 && shadowmap_texcoords.y <= 1.0)
+    if (shadowmap_texcoords.y > 1.0 || shadowmap_texcoords.y < 0.0)
     {
-        static const float2 poissonDisk[4] =
-        {
-            float2(-0.94201624, -0.39906216),
-            float2(0.94558609, -0.76890725),
-            float2(-0.094184101, -0.92938870),
-            float2(0.34495938, 0.29387760)
-        };
-        
-        float shadow = 0.0;
-        
-        for (int i = 0; i < 4; i++)
-        {
-            int index = 4 * randomForShadows(float2(i, i + 1));
-            
-            float shadowmap_depth = p_shadowMap.Sample(p_shadowMapSampler, shadowmap_texcoords + poissonDisk[index] / p_shadowmapResol);
-            
-            if (p_current_depth > shadowmap_depth)
-            {
-                shadow += 0.2;
-            }
-        }
-        mask_val = saturate(shadow);
+        return 1.0;
     }
+
+    if (shadowmap_texcoords.x > 1.0 || shadowmap_texcoords.x < 0.0)
+    {
+        return 1.0;
+    }
+        
+    float shadow = 0.0;
     
-    return mask_val;
+    uint width, height;
+    p_shadowMap.GetDimensions(width, height);
+
+    float2 texelSize;
+    texelSize.x = 1.0f / width;
+    texelSize.y = 1.0f / height;
+
+    
+    for (int x = -1; x <= 1; ++x)
+    {
+        for (int y = -1; y <= 1; ++y)
+        {
+            float pcfDepth = p_shadowMap.Sample(p_shadowMapSampler, shadowmap_texcoords + float2(x, y) * texelSize).r;
+            
+            shadow += p_current_depth + p_bias > pcfDepth ? 1.0 : 0.0;
+        }
+    }
+    shadow /= 9.0;
+    
+    return shadow;
 }

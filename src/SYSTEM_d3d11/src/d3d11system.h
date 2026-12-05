@@ -26,6 +26,7 @@
 #pragma once
 
 #include <mutex>
+#include <string>
 
 #include "system.h"
 #include "shaders_service.h"
@@ -88,6 +89,8 @@ namespace mage
             return m_texturecontentcopy_invocation_cb;
         };
 
+		void dumpRenderingBuffer(const std::string& p_texture_id, const std::string& p_filename) const;
+
     private:
         bool	                                                m_initialized{ false };
         core::services::ShadersCompilationService::Callback     m_shadercompilation_invocation_cb;
@@ -104,7 +107,7 @@ namespace mage
         void    manageInitialization();       
 
         void    handleShaderCreation(Shader& p_shaderInfos, int p_shaderType);
-        void    handleShaderRelease(Shader& p_shaderInfos, int p_shaderType);
+        //void    handleShaderRelease(Shader& p_shaderInfos, int p_shaderType);
 
         void    handleLinemesheCreation(LineMeshe& p_lm);
         //void    handleLinemesheRelease(LineMeshe& p_lm);

@@ -65,7 +65,7 @@ namespace mage
     namespace core { class Entitygraph; }
     namespace core { class ComponentContainer; }
 
-    enum class SceneStreamerSystemEvent
+    enum class StreamerSystemEvent
     {
     };
 
@@ -121,6 +121,19 @@ namespace mage
 
         // fwd decl
         struct RendergraphNode;
+
+
+        // NEW !
+        struct Combiner
+        {
+            std::string                         id;
+            int                                 width{ fillWithViewportDims };
+            int                                 height{ fillWithViewportDims };
+            std::vector<ShaderWithArgs>         shaders;
+            std::vector<StagedBufferTexture>    inputs;
+
+            JS_OBJ(id, width, height, shaders, inputs);
+        };
 
         struct Target
         {
@@ -477,13 +490,15 @@ namespace mage
 
             std::vector<Real3Vector>                    file_realvector3_args;
 
+            double                                      meshe_size{ 1.0 };
+
             std::vector<std::string>                    tags;
 
             std::vector<std::string>                    rendergraph_parts;
 
             InstancesFactory                            instances_factory;
             
-            JS_OBJ(file, file_string_args, file_realvector3_args, tags, rendergraph_parts, instances_factory);
+            JS_OBJ(file, file_string_args, file_realvector3_args, meshe_size, tags, rendergraph_parts, instances_factory);
         };
 
         struct Scenegraph
@@ -493,6 +508,26 @@ namespace mage
         };
 
     } // json
+
+
+    struct ShadowsMapConfig
+    {
+        mage::core::maths::Real3Vector  view_direction_base_position;
+        double                          view_distance;
+        int							    view_target_parent_level;
+		int                             output_resol;
+        double						    size;
+    };
+
+    struct RendergraphBlueprint
+    {
+		bool                lit_enabled{ false };
+        bool                fog_enabled{ false };
+        bool                shadows_enabled{ false };
+
+		ShadowsMapConfig    shadowsmap_config;
+    };
+
 
     class IValueGenerator
     {
@@ -652,10 +687,10 @@ namespace mage
 
         int                 m_rendering_state_current_ttl{ 0 };
 
-        friend class SceneStreamerSystem;
+        friend class StreamerSystem;
     };
    
-    class SceneStreamerSystem : public mage::core::System, public mage::property::EventSource<SceneStreamerSystemEvent, const std::string&>
+    class StreamerSystem : public mage::core::System, public mage::property::EventSource<StreamerSystemEvent, const std::string&>
     {
     private:
 
@@ -714,9 +749,9 @@ namespace mage
         /////////////////////////////////////////////////////////////////////////////////
         // place cam in appropriate xtree leaf : utility lambda
 
-        const std::function<void(core::QuadTreeNode<SceneQuadTreeNode>*, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)> m_place_cam_on_quadtree_leaf
+        const std::function<void(core::QuadTreeNode<SceneQuadTreeNode>*, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)> m_place_cam_on_quadtree_leaf
         {
-            [&](core::QuadTreeNode<SceneQuadTreeNode>* p_current_node, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, SceneStreamerSystem::XTreeEntity& p_xtreeEntity)
+            [&](core::QuadTreeNode<SceneQuadTreeNode>* p_current_node, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, StreamerSystem::XTreeEntity& p_xtreeEntity)
             {
                 if (p_current_node->isLeaf())
                 {
@@ -735,7 +770,7 @@ namespace mage
                     {
                         auto child { p_current_node->getChild(i) };
 
-                        if (SceneStreamerSystem::is_inside_quadtreenode(child->getData(), p_global_pos))
+                        if (StreamerSystem::is_inside_quadtreenode(child->getData(), p_global_pos))
                         {
                             m_place_cam_on_quadtree_leaf(child, p_global_pos, p_entity, p_xtreeEntity);
                         }
@@ -744,9 +779,9 @@ namespace mage
             }
         };
 
-        const std::function<void(core::OctreeNode<SceneOctreeNode>*, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)> m_place_cam_on_octree_leaf
+        const std::function<void(core::OctreeNode<SceneOctreeNode>*, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)> m_place_cam_on_octree_leaf
         {
-            [&](core::OctreeNode<SceneOctreeNode>* p_current_node, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, SceneStreamerSystem::XTreeEntity& p_xtreeEntity)
+            [&](core::OctreeNode<SceneOctreeNode>* p_current_node, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, StreamerSystem::XTreeEntity& p_xtreeEntity)
             {
                 if (p_current_node->isLeaf())
                 {
@@ -765,7 +800,7 @@ namespace mage
                     {
                         auto child { p_current_node->getChild(i) };
 
-                        if (SceneStreamerSystem::is_inside_octreenode(child->getData(), p_global_pos))
+                        if (StreamerSystem::is_inside_octreenode(child->getData(), p_global_pos))
                         {
                             m_place_cam_on_octree_leaf(child, p_global_pos, p_entity, p_xtreeEntity);
                         }
@@ -778,9 +813,9 @@ namespace mage
         /////////////////////////////////////////////////////////////////////////////////
         // place 3D object in appropriate xtree leaf : utility lambda
 
-        const std::function<void(core::QuadTreeNode<SceneQuadTreeNode>*, double, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)> m_place_obj_on_quadtree_leaf
+        const std::function<void(core::QuadTreeNode<SceneQuadTreeNode>*, double, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)> m_place_obj_on_quadtree_leaf
         {
-            [&](core::QuadTreeNode<SceneQuadTreeNode>* p_current_node, double p_obj_size, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, SceneStreamerSystem::XTreeEntity& p_xtreeEntity)
+            [&](core::QuadTreeNode<SceneQuadTreeNode>* p_current_node, double p_obj_size, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, StreamerSystem::XTreeEntity& p_xtreeEntity)
             {
                 if (p_current_node->isLeaf())
                 {
@@ -797,11 +832,15 @@ namespace mage
                 }
                 else
                 {
-                    if (SceneStreamerSystem::is_inside_quadtreenode(p_current_node->getData(), p_global_pos))
+                    if (StreamerSystem::is_inside_quadtreenode(p_current_node->getData(), p_global_pos))
                     {
                         const double node_size{ p_current_node->getData().side_length };
 
                         const auto ratio{ p_obj_size / node_size };
+
+                        // m_configuration.object_xtreenode_ratio the higher, the deepest in the tree the object will be stored (object will be stored in xtree node with dims close to object size)
+                        // m_configuration.object_xtreenode_ratio the lower, the highest in the tree the object will be stored (object will be stored in xtree node with dims really big compared to object size)
+
                         if (ratio > m_configuration.object_xtreenode_ratio)
                         {
                             //place it
@@ -828,9 +867,9 @@ namespace mage
             }
         };
 
-        const std::function<void(core::OctreeNode<SceneOctreeNode>*, double, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)> m_place_obj_on_octree_leaf
+        const std::function<void(core::OctreeNode<SceneOctreeNode>*, double, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)> m_place_obj_on_octree_leaf
         {
-            [&](core::OctreeNode<SceneOctreeNode>* p_current_node, double p_obj_size, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, SceneStreamerSystem::XTreeEntity& p_xtreeEntity)
+            [&](core::OctreeNode<SceneOctreeNode>* p_current_node, double p_obj_size, const core::maths::Matrix& p_global_pos, core::Entity* p_entity, StreamerSystem::XTreeEntity& p_xtreeEntity)
             {
                 if (p_current_node->isLeaf())
                 {
@@ -847,7 +886,7 @@ namespace mage
                 }
                 else
                 {
-                    if (SceneStreamerSystem::is_inside_octreenode(p_current_node->getData(), p_global_pos))
+                    if (StreamerSystem::is_inside_octreenode(p_current_node->getData(), p_global_pos))
                     {
                         const double node_size{ p_current_node->getData().side_length };
 
@@ -886,6 +925,16 @@ namespace mage
             OCTREE
         };
 
+        enum class Combiners
+        {
+            COMBINER_CUMULATE_2_RGB,
+            COMBINER_CUMULATE_3_RGB,
+            COMBINER_MODULATE_2_RGB,
+            COMBINER_FOG,
+            COMBINER_SHADOWS,
+        };
+
+
         struct Configuration
         {
             Configuration()
@@ -903,22 +952,32 @@ namespace mage
             core::maths::Real3Vector    center;
         };
 
-        SceneStreamerSystem() = delete;
-        SceneStreamerSystem(core::Entitygraph& p_entitygraph);
-        ~SceneStreamerSystem() = default;
+        StreamerSystem() = delete;
+        StreamerSystem(core::Entitygraph& p_entitygraph);
+        ~StreamerSystem() = default;
 
         void run();
 
         void configure(const Configuration& p_config);
 
-        void buildRendergraphPart(const std::string& p_jsonsource, const std::string& p_parentEntityId,
-                                    int p_w_width, int p_w_height, float p_characteristics_v_width, float p_characteristics_v_height);
+		void parseCombiner(Combiners p_combiner, const std::string& p_jsonsource);
+        
+
+		core::Entity* getSceneEntityById(const std::string& p_entity_id) const;
+
+
+		void buildRendergraphPart(const RendergraphBlueprint& p_blueprint, const std::string& p_parentEntityId, int p_w_width, int p_w_height, float p_characteristics_v_width, float p_characteristics_v_height);
 
 
         void buildScenegraphPart(const std::string& p_jsonsource, const std::string& p_parentEntityId, const mage::core::maths::Matrix p_perspective_projection);
 
 
-        void buildScenegraphEntity(const std::string& p_jsonsource, const std::vector<std::string>& p_rendergraph_parts, const json::Animator& p_animator, const std::vector<std::string>& p_tags, const std::string& p_parentEntityId,
+        void buildScenegraphEntity(const std::string& p_jsonsource, 
+                                    const std::vector<std::string>& p_rendergraph_parts, 
+                                    const json::Animator& p_animator, 
+                                    const std::vector<std::string>& p_tags, 
+                                    double p_meshe_size,
+                                    const std::string& p_parentEntityId,
                                     const mage::core::maths::Matrix p_perspective_projection,                                     
                                     const std::unordered_map<std::string, std::string> p_file_args, 
                                     const std::vector<json::Real3Vector>& p_file_realvector3_args,
@@ -937,6 +996,20 @@ namespace mage
 
         bool isEnabled() const;
 
+        void setAppWindowsEntityName(const std::string& p_entityName);
+
+
+        void updateLightDirection(const mage::core::maths::Real3Vector& p_light_vector);
+
+
+
+        void setRenderingQueueSystemSlot(int p_renderingQueueSystemSlot);
+        void setResourceSystemSlot(int p_resourceSystemSlot);
+
+		void setViewgroupNameForShadowsRendering(const std::string& p_viewgroup_name);
+
+		void setCharacteristicsViewSize(float p_characteristics_v_width, float p_characteristics_v_height);
+
     private:
 
 
@@ -953,18 +1026,31 @@ namespace mage
         void update_XTree(XTreeType* p_xtree_root,
                             std::unordered_map<std::string,
                             XTreeEntity>& p_xtree_entities,
-                            const std::function<void(XTreeType*, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)>& p_place_cam_on_leaf_func,
-                            const std::function<void(XTreeType*, double, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)>& p_place_obj_on_leaf_func,
-                            const std::function<bool(const SceneStreamerSystem::XTreeEntity&)> p_hasnode_func,
-                            const std::function<bool(SceneStreamerSystem::XTreeEntity&, const core::maths::Matrix&)> p_is_inside_func);
+                            const std::function<void(XTreeType*, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)>& p_place_cam_on_leaf_func,
+                            const std::function<void(XTreeType*, double, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)>& p_place_obj_on_leaf_func,
+                            const std::function<bool(const StreamerSystem::XTreeEntity&)> p_hasnode_func,
+                            const std::function<bool(StreamerSystem::XTreeEntity&, const core::maths::Matrix&)> p_is_inside_func);
 
         template<typename SceneXTreeNode, typename XTreeType>
-        void check_XTree(std::unordered_map<std::string, SceneStreamerSystem::XTreeEntity>& p_xtree_entities, 
-                            const json::ViewGroup& p_viewgroup, 
-                            const std::function<XTreeType* (const SceneStreamerSystem::XTreeEntity&)>& p_get_node_func);
+        void check_XTree(const std::string& p_viewgroup_name,
+                            const std::unordered_map<std::string, StreamerSystem::XTreeEntity>& p_xtree_entities,
+                            const json::ViewGroup& p_viewgroup,
+                            const std::function<XTreeType* (const StreamerSystem::XTreeEntity&)>& p_get_node_func);
 
 
         bool compute_entity(core::Entity* p_entity, const core::ComponentContainer& p_world_components);
+
+        std::string build_combiner(Combiners p_combiner, const std::string& p_namesuffix, 
+                                    const std::string& p_current_parent, int p_target_stage, 
+			                        int p_target_width, int p_target_height,
+                                    std::vector<std::pair<int, int>> p_textures_resolutions);
+
+        std::string build_scene_channel(bool p_target_clear, const core::maths::RGBAColor& p_color,
+                                    bool p_zbuffer_clear, 
+                                    const std::string& p_channel_type, 
+                                    const std::string& p_current_parent, 
+                                    const std::string& p_entity_name,
+                                    int p_target_stage);
 
 
         bool                                                                                    m_enabled{ false };
@@ -983,9 +1069,18 @@ namespace mage
 
         std::unordered_map<std::string, EntityRendering>                                        m_entity_renderings;        // entities rendering infos (channels, etc...)
 
-        std::unordered_map<std::string, RendergraphPartData>                                    m_rendergraphpart_data;
+		std::unordered_map<std::string, RendergraphPartData>                                    m_rendergraphpart_data;     // indexed by viewgroup id : "view" of each xtrees + entities to monitor + viewgroup infos (including viewgroup related queues
 
-        std::unordered_set<mage::core::Entity*>                                                 m_found_entities_to_render;   // entities actually rendered
+
+        // for each viewgroup (id)
+        // list of Entities to render regarding viewgroup camera current pos
+        std::unordered_map<std::string, 
+			std::unordered_set<mage::core::Entity*>>                                            m_found_entities_to_render;   // entities actually rendered foreach viewgroup (id) regarding viewgroup camera current pos
+			                    
+
+        std::unordered_map<std::string, double>                                                 m_objects_sizes;   // key = entity id
+
+
         /////////////////////////////////
       
         Configuration                                                                           m_configuration;
@@ -1001,6 +1096,41 @@ namespace mage
         std::queue<core::Entity*>                                                               m_newly_added_entities;
 
         /////////////////////////////////
+
+
+		std::unordered_map<Combiners, json::Combiner>                                           m_combiners;
+
+        std::string                                                                             m_appWindowsEntityName;
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        // for shadows rendering
+
+        mage::core::maths::Real3Vector                                                          m_light_vector;
+
+        mage::core::maths::Matrix                                                               m_orthogonal_projection;
+        mage::core::maths::Real3Vector                                                          m_view_direction_base_position; // for quadtree mode only :(
+        double                                                                                  m_view_distance;
+
+
+        core::Entity*                                                                           m_shadowmap_lookatJoint_Entity { nullptr };
+
+        bool                                                                                    m_shadows_rendered{ false };
+
+
+		std::unordered_map<std::string, core::QuadTreeNode<SceneQuadTreeNode>*>                 m_current_quadtree_leaves; // indexed by viewgroup id
+        std::unordered_map<std::string, core::OctreeNode<SceneOctreeNode>*>                     m_current_octree_leaves; // indexed by viewgroup id
+
+
+		std::string																			    m_viewgroup_name_for_shadows_rendering{ "" };
+
+        float                                                                                   m_characteristics_v_width;
+        float                                                                                   m_characteristics_v_height;
+
+		int																					    m_view_target_parent_level{ 0 };
+
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
         
         void register_scene_entity(mage::core::Entity* p_entity);
@@ -1024,15 +1154,15 @@ namespace mage
     /////////////////////////////////////////////////////////////////////////////////
 
     template<typename SceneXTreeNode, typename XTreeType>
-    void SceneStreamerSystem::update_XTree(XTreeType* p_xtree_root, 
-                                                std::unordered_map<std::string, SceneStreamerSystem::XTreeEntity>& p_xtree_entities,
-                                                const std::function<void(XTreeType*, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)>& p_place_cam_on_leaf_func,
-                                                const std::function<void(XTreeType*, double, const core::maths::Matrix&, core::Entity*, SceneStreamerSystem::XTreeEntity&)>& p_place_obj_on_leaf_func,
-                                                const std::function<bool(const SceneStreamerSystem::XTreeEntity&)> p_hasnode_func,
-                                                const std::function<bool(SceneStreamerSystem::XTreeEntity&, const core::maths::Matrix&)> p_is_inside_func)
+    void StreamerSystem::update_XTree(XTreeType* p_xtree_root, 
+                                                std::unordered_map<std::string, StreamerSystem::XTreeEntity>& p_xtree_entities,
+                                                const std::function<void(XTreeType*, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)>& p_place_cam_on_leaf_func,
+                                                const std::function<void(XTreeType*, double, const core::maths::Matrix&, core::Entity*, StreamerSystem::XTreeEntity&)>& p_place_obj_on_leaf_func,
+                                                const std::function<bool(const StreamerSystem::XTreeEntity&)> p_hasnode_func,
+                                                const std::function<bool(StreamerSystem::XTreeEntity&, const core::maths::Matrix&)> p_is_inside_func)
     {
 		
-        std::vector<SceneStreamerSystem::XTreeEntity > entities_to_remove;
+        std::vector<StreamerSystem::XTreeEntity > entities_to_remove;
 
         for (auto& xe : p_xtree_entities)
         {
@@ -1067,7 +1197,8 @@ namespace mage
 
                         if (TriangleMeshe::State::RENDERERLOADED == meshe.getState())
                         {
-                            const double meshe_size{ meshe.getSize() };
+                            //const double meshe_size{ meshe.getSize() }; /// ICI !!!
+                            const double meshe_size{ m_objects_sizes.at(entity->getId()) };
                             p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);                            
                         }
                     }
@@ -1125,9 +1256,10 @@ namespace mage
 
 
     template<typename SceneXTreeNode, typename XTreeType>
-    void SceneStreamerSystem::check_XTree(std::unordered_map<std::string, SceneStreamerSystem::XTreeEntity>& p_xtree_entities, 
+    void StreamerSystem::check_XTree(const std::string& p_viewgroup_name, 
+                                        const std::unordered_map<std::string, StreamerSystem::XTreeEntity>& p_xtree_entities, 
                                             const json::ViewGroup& p_viewgroup, 
-                                            const std::function<XTreeType* (const SceneStreamerSystem::XTreeEntity&)>& p_get_node_func)
+                                            const std::function<XTreeType* (const StreamerSystem::XTreeEntity&)>& p_get_node_func)
     {
         // for current view group, find current camera id 
 
@@ -1136,103 +1268,99 @@ namespace mage
 
         const std::string main_camera_id{ current_views.first };
 
-        XTreeEntity camera_xe{ p_xtree_entities.at(main_camera_id) };
-
-        std::unordered_set<mage::core::Entity*> found_entities; // search entities in camera's neighbourood
-
-        const std::function<void(std::unordered_set<mage::core::Entity*>&, XTreeType*, int)> search_near_entities
+        if (main_camera_id != "" && p_xtree_entities.count(main_camera_id))
         {
-            [&](std::unordered_set<mage::core::Entity*>& p_found_entities, XTreeType* p_node, int p_neighbourood_depth)
-            {
-                if (p_neighbourood_depth > m_configuration.max_neighbourood_depth)
-                {
-                    return;
-                }
+            XTreeEntity camera_xe{ p_xtree_entities.at(main_camera_id) };
+            // XTree node where camera is actualy locat
+            XTreeType* node_containing_camera{ p_get_node_func(camera_xe) }; // get xe.quadtree or xe.octree regarding XTreeType used :)
 
-                ////////// search in current node
-                const SceneXTreeNode& scene_xtree_node{ p_node->getData() };
-                for (mage::core::Entity* e : scene_xtree_node.entities)
+            const std::function<void(std::unordered_set<mage::core::Entity*>&, XTreeType*, int)> search_near_entities
+            {
+                [&](std::unordered_set<mage::core::Entity*>& p_found_entities, XTreeType* p_node, int p_neighbourood_depth)
                 {
-                    if (m_entity_renderings.count(e->getId()) > 0)
+                    if (p_neighbourood_depth > m_configuration.max_neighbourood_depth)
                     {
-                        // store only those than can be rendered
-                        p_found_entities.insert(e);
+                        return;
+                    }
+
+                    ////////// search in current node
+                    const SceneXTreeNode& scene_xtree_node{ p_node->getData() };
+                    for (mage::core::Entity* e : scene_xtree_node.entities)
+                    {
+                        if (m_entity_renderings.count(e->getId()) > 0)
+                        {
+                            // store only those than can be rendered
+                            p_found_entities.insert(e);
+                        }
+                    }
+
+                    ////////// search in current node neighbours
+
+                    std::vector<XTreeType*> neighbours{ p_node->getNeighbours() };
+                    for (XTreeType* n : neighbours)
+                    {
+                        if (nullptr != n)
+                        {
+                            search_near_entities(p_found_entities, n, p_neighbourood_depth + 1);
+                        }
+                    }
+                }
+            };
+
+
+            std::unordered_set<mage::core::Entity*> found_entities; // search entities in camera's neighbourood
+
+            if (node_containing_camera)
+            {
+                while (1)
+                {
+                    search_near_entities(found_entities, node_containing_camera, 0);
+
+                    node_containing_camera = node_containing_camera->getParent();
+                    if (nullptr == node_containing_camera)
+                    {
+                        break;
                     }
                 }
 
-                ////////// search in current node neighbours
-
-                std::vector<XTreeType*> neighbours{ p_node->getNeighbours() };
-                for (XTreeType* n : neighbours)
+                // new entities discovered, to render
+                for (mage::core::Entity* entity : found_entities)
                 {
-                    if (nullptr != n)
-                    {
-                        search_near_entities(p_found_entities, n, p_neighbourood_depth + 1);
-                    }
-                }
-            }
-        };
+                    m_found_entities_to_render[p_viewgroup.name].insert(entity);
 
-        // XTree node where camera is actualy locat
-        XTreeType* node_containing_camera = p_get_node_func(camera_xe); // get xe.quadtree or xe.octree regarding XTreeType used :)
-
-        if (node_containing_camera)
-        {
-            while (1)
-            {
-                search_near_entities(found_entities, node_containing_camera, 0);
-
-                node_containing_camera = node_containing_camera->getParent();
-                if (nullptr == node_containing_camera)
-                {
-                    break;
-                }
-            }
-
-            bool needTriggerResourcesSystem{ false };
-
-            // new entities discovered, to render
-            for (mage::core::Entity* entity : found_entities)
-            {
-                if (!m_found_entities_to_render.count(entity))
-                {
                     // just discovered -> ask for rendering
                     if (!m_entity_renderings.at(entity->getId()).m_rendered)
                     {
-						_MAGE_DEBUG(m_localLogger, "Now discovered = " + entity->getId() + " -> START_rendering");
-                     
+                        _MAGE_DEBUG(m_localLogger, "Now discovered = " + entity->getId() + " -> START_rendering");
                         m_entity_renderings.at(entity->getId()).m_request_rendering = true;
-
-                        // at least one entity added to rendergraph, we gonna need to reactivate the resource system
-                        needTriggerResourcesSystem = true;
                     }
                 }
-            }
 
-            // entities not in neigbourood no more, to remove from rendering...
-            for (mage::core::Entity* rendered_entity : m_found_entities_to_render)
-            {
-                if (!found_entities.count(rendered_entity))
+                if (m_found_entities_to_render.count(p_viewgroup.name))
                 {
-                    // not found no more -> ask to stop rendering
+                    std::vector<mage::core::Entity*> to_remove;
 
-                    if (m_entity_renderings.at(rendered_entity->getId()).m_rendered)
+                    for (mage::core::Entity* rendered_entity : m_found_entities_to_render.at(p_viewgroup.name))
                     {
-                        _MAGE_DEBUG(m_localLogger, "Not found no more in neigbourood: " + rendered_entity->getId() + " -> STOP_rendering");
+                        if (!found_entities.count(rendered_entity))
+                        {
+                            // not found no more -> ask to stop rendering
+                            if (m_entity_renderings.at(rendered_entity->getId()).m_rendered)
+                            {
+                                _MAGE_DEBUG(m_localLogger, "Not found no more in neigbourood: " + rendered_entity->getId() + " -> STOP_rendering");
 
-                        m_entity_renderings.at(rendered_entity->getId()).m_request_rendering = false;
+                                m_entity_renderings.at(rendered_entity->getId()).m_request_rendering = false;
+                            }
+
+                            // and remove from m_found_entities_to_render
+                            to_remove.push_back(rendered_entity);
+                        }
+                    }
+                    for (mage::core::Entity* entity : to_remove)
+                    {
+                        m_found_entities_to_render.at(p_viewgroup.name).erase(entity);
                     }
                 }
-            }
-
-            // update...
-            m_found_entities_to_render = found_entities;
-
-            if (needTriggerResourcesSystem)
-            {
-                // 
-                auto resourceSystemInstance{ dynamic_cast<mage::ResourceSystem*>(SystemEngine::getInstance()->getSystem(m_resourceSystemSlot)) };
-                resourceSystemInstance->request();
             }
         }
     };

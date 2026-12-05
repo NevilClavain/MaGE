@@ -46,7 +46,7 @@ include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_renderingqueue/src)
 include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_world/src)
 include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_dataprint/src)
 include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_animations/src)
-include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_scenestreamer/src)
+include_directories(${CMAKE_SOURCE_DIR}/SYSTEM_streamer/src)
 
 include_directories(${CMAKE_SOURCE_DIR}/helpers)
 include_directories(${CMAKE_SOURCE_DIR}/appbases/src/base)
@@ -94,7 +94,7 @@ target_link_libraries(module_streamed_anims
 										SYSTEM_world 
 										SYSTEM_dataprint 
 										SYSTEM_animations 
-										SYSTEM_scenestreamer
+										SYSTEM_streamer
 										d3d11 
 										d3dcompiler 
 										DirectXTK)
@@ -107,8 +107,13 @@ install(DIRECTORY ${CMAKE_SOURCE_DIR}/config_deployment/module_streamed_anims_co
 
 install(FILES ${CMAKE_SOURCE_DIR}/module_streamed_anims/json/datacloud.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
 
-install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/open_env_rendergraph.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
+install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/combiner_mod_2_RGB.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
+install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/combiner_cumul_2_RGB.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
+install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/combiner_cumul_3_RGB.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
+install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/combiner_for_fog.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
+install(FILES ${CMAKE_SOURCE_DIR}/rendergraphs/json/combiner_for_shadows.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
 
+install(FILES ${CMAKE_SOURCE_DIR}/entities/json/raptor.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
 install(FILES ${CMAKE_SOURCE_DIR}/entities/json/ground.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
 install(FILES ${CMAKE_SOURCE_DIR}/entities/json/skydome.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)
 install(FILES ${CMAKE_SOURCE_DIR}/entities/json/wall.json DESTINATION ${CMAKE_SOURCE_DIR}/apps/$<CONFIGURATION>/module_streamed_anims_config)

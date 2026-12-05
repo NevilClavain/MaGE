@@ -35,17 +35,17 @@ struct PS_INTPUT
 {
     float4 Position : SV_POSITION;
     
-    float2 TexCoord1 : TEXCOORD1;    //projected position from secondary view (shadow map scene)    
-    float4 TexCoord2 : TEXCOORD2;   //position from secondary view (shadow map scene)
+    float3 TexCoord1 : TEXCOORD1;    //projected position from secondary view (shadow map scene)    
+    float4 TexCoord2 : TEXCOORD2;    //position from secondary view (shadow map scene)
 };
 
 #include "generic_rendering.hlsl"
 
 float4 ps_main(PS_INTPUT input) : SV_Target
 {    
-    float4 color;        
+    float4 color;    
     float bias = vec[56].x;
-    int shadowMapResol = vec[57].x;
-    color.rgba = computeShadows(input.TexCoord2.z, input.TexCoord1, shadowMap, shadowMapSampler, shadowMapResol);
+    
+    color.rgba = computeShadowsBinary(bias, input.TexCoord2.z, input.TexCoord1, shadowMap, shadowMapSampler);
     return color;
 }

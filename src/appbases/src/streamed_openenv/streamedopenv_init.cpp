@@ -40,7 +40,7 @@
 #include "worldsystem.h"
 #include "dataprintsystem.h"
 #include "renderingqueuesystem.h"
-#include "scenestreamersystem.h"
+#include "streamersystem.h"
 
 
 #include "sysengine.h"
@@ -116,8 +116,6 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 
 
 					m_perpective_projection.perspective(characteristics_v_width, characteristics_v_height, 1.0, 100000.00000000000);
-					m_orthogonal_projection.orthogonal(characteristics_v_width * 400, characteristics_v_height * 400, 1.0, 100000.00000000000);
-
 
 
 					//////////////////////////////////////////
@@ -169,6 +167,7 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 					const auto skydomeKr{ dataCloud->readDataValue<double>("app.skydomeKr") };
 					const auto skydomeScaleDepth{ dataCloud->readDataValue<double>("app.skydomeScaleDepth") };
 
+					const auto groundLevel{ dataCloud->readDataValue<double>("app.groundLevel") };
 
 					dataCloud->registerData<maths::Real4Vector>("mage.rendering.scene_skydome_ps.atmo_scattering_flag_0");
 					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.scene_skydome_ps.atmo_scattering_flag_0", maths::Real4Vector(skydomeOuterRadius, skydomeInnerRadius, skydomeOuterRadius * skydomeOuterRadius, skydomeInnerRadius * skydomeInnerRadius));
@@ -188,69 +187,108 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 					dataCloud->registerData<maths::Real4Vector>("mage.rendering.scene_skydome_ps.atmo_scattering_flag_5");
 					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.scene_skydome_ps.atmo_scattering_flag_5", maths::Real4Vector(0.0, 0.0, 0.0, 1));
 
-					dataCloud->registerData<maths::Real4Vector>("mage.rendering.shadow_bias");
-					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.shadow_bias", maths::Real4Vector(0.005, 0, 0, 0));
+					dataCloud->registerData<maths::Real4Vector>("mage.rendering.shadows_bias");
+					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.shadows_bias", maths::Real4Vector(0.075, 0, 0, 1.0));
 
-					dataCloud->registerData<maths::Real4Vector>("mage.rendering.shadowmap_resol");
-					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.shadowmap_resol", maths::Real4Vector(2048, 0, 0, 0));
+
+					mage::core::FileContent<char> combiner_mod_2_RGB("./module_streamed_anims_config/combiner_mod_2_RGB.json");
+					combiner_mod_2_RGB.load();
+					
+					mage::core::FileContent<char> combiner_cumul_2_RGB("./module_streamed_anims_config/combiner_cumul_2_RGB.json");
+					combiner_cumul_2_RGB.load();
+
+					mage::core::FileContent<char> combiner_cumul_3_RGB("./module_streamed_anims_config/combiner_cumul_3_RGB.json");
+					combiner_cumul_3_RGB.load();
+
+					mage::core::FileContent<char> combiner_for_fog("./module_streamed_anims_config/combiner_for_fog.json");
+					combiner_for_fog.load();
+
+					mage::core::FileContent<char> combiner_for_shadows("./module_streamed_anims_config/combiner_for_shadows.json");
+					combiner_for_shadows.load();
 
 
 					mage::core::FileContent<char> rendergraphFileContent("./module_streamed_anims_config/open_env_rendergraph.json");
 					rendergraphFileContent.load();
 
+					auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
 
 
+					streamerSystemInstance->setAppWindowsEntityName(m_appWindowsEntityName);
+					streamerSystemInstance->setRenderingQueueSystemSlot(Base::renderingQueueSystemSlot);
+					streamerSystemInstance->setResourceSystemSlot(Base::resourceSystemSlot);
+					streamerSystemInstance->setCharacteristicsViewSize(characteristics_v_width, characteristics_v_height);
 
-					auto sceneStreamerSystemInstance{ dynamic_cast<mage::SceneStreamerSystem*>(SystemEngine::getInstance()->getSystem(sceneStreamSystemSlot)) };
 
-					sceneStreamerSystemInstance->enableSystem(true);
+					streamerSystemInstance->setViewgroupNameForShadowsRendering("openenv_main_graph");
 
-					SceneStreamerSystem::Configuration ss_config;
+					streamerSystemInstance->enableSystem(true);
+
+					StreamerSystem::Configuration ss_config;
 					ss_config.scene_size = 2400.0;
 					ss_config.xtree_max_depth = 6;
 					ss_config.max_neighbourood_depth = 3;
-					ss_config.object_xtreenode_ratio = 0.1;
+					ss_config.object_xtreenode_ratio = 0.04;
+					
 
-					ss_config.xtree_type = SceneStreamerSystem::XtreeType::QUADTREE;
+					// m_configuration.object_xtreenode_ratio the higher, the deepest in the tree the object will be stored (object will be stored in xtree node with dims close to object size)
+
+					
+					ss_config.xtree_type = StreamerSystem::XtreeType::QUADTREE;
 					ss_config.center[0] = 0.0;
 					ss_config.center[1] = skydomeInnerRadius;
 					ss_config.center[0] = 0.0;
 
-					sceneStreamerSystemInstance->configure(ss_config);
+					streamerSystemInstance->configure(ss_config);
 
-
-					sceneStreamerSystemInstance->buildRendergraphPart(rendergraphFileContent.getData(), "screenRendering_Filter_DirectForward_Quad_Entity",
-																		w_width, w_height, characteristics_v_width, characteristics_v_height);
-
-
-					mage::core::FileContent<char> openEnvSceneFileContent("./module_streamed_anims_config/open_env_scene.json");
-					openEnvSceneFileContent.load();
-
-					sceneStreamerSystemInstance->buildScenegraphPart(openEnvSceneFileContent.getData(), "app_Entity", m_perpective_projection);
+					streamerSystemInstance->parseCombiner(StreamerSystem::Combiners::COMBINER_MODULATE_2_RGB, combiner_mod_2_RGB.getData());
+					streamerSystemInstance->parseCombiner(StreamerSystem::Combiners::COMBINER_CUMULATE_2_RGB, combiner_cumul_2_RGB.getData());
+					streamerSystemInstance->parseCombiner(StreamerSystem::Combiners::COMBINER_CUMULATE_3_RGB, combiner_cumul_3_RGB.getData());
+					streamerSystemInstance->parseCombiner(StreamerSystem::Combiners::COMBINER_FOG, combiner_for_fog.getData());
+					streamerSystemInstance->parseCombiner(StreamerSystem::Combiners::COMBINER_SHADOWS, combiner_for_shadows.getData());
 
 					const char viewgroup_json[] = R"json(
 					{
 						"name": "openenv_main_graph",
 						"queue_entities":
 						[
-							"TextureChannelScene_Entity",
+							"DiffuseChannelScene_Entity",
 							"AmbientLitChannelScene_Entity",
 							"EmissiveLitChannelScene_Entity",
 							"DirectionalLitChannelScene_Entity",
+							"ShadowsChannelScene_Entity",
 							"ZdepthChannelScene_Entity"
 						]
 					}
 					)json";
+
+					streamerSystemInstance->buildViewgroup(viewgroup_json, Base::renderingQueueSystemSlot, Base::resourceSystemSlot);
+
+
+					mage::RendergraphBlueprint bp;
+					bp.lit_enabled = true;
+					bp.fog_enabled = true;
 					
-					sceneStreamerSystemInstance->buildViewgroup(viewgroup_json, Base::renderingQueueSystemSlot, Base::resourceSystemSlot);
+					bp.shadows_enabled = true;
+
+					bp.shadowsmap_config.view_direction_base_position = core::maths::Real3Vector(0.0, skydomeInnerRadius + groundLevel, 0.0);
+					bp.shadowsmap_config.view_distance = 500.0;					
+					bp.shadowsmap_config.output_resol = 8196;
+					bp.shadowsmap_config.size = 1000.0;
+					bp.shadowsmap_config.view_target_parent_level = 1;						
+				
+					streamerSystemInstance->buildRendergraphPart(bp, "screenRendering_Filter_DirectForward_Quad_Entity", w_width, w_height, characteristics_v_width, characteristics_v_height);
+
+					mage::core::FileContent<char> openEnvSceneFileContent("./module_streamed_anims_config/open_env_scene.json");
+					openEnvSceneFileContent.load();
+
+					streamerSystemInstance->buildScenegraphPart(openEnvSceneFileContent.getData(), "app_Entity", m_perpective_projection);
+
+
+
+					
 
 					auto renderingQueueSystemInstance{ dynamic_cast<mage::RenderingQueueSystem*>(SystemEngine::getInstance()->getSystem(Base::renderingQueueSystemSlot)) };
 					renderingQueueSystemInstance->setViewGroupMainView("openenv_main_graph", "camera_Entity");
-
-
-
-					auto resourceSystemInstance{ dynamic_cast<mage::ResourceSystem*>(SystemEngine::getInstance()->getSystem(resourceSystemSlot)) };
-					resourceSystemInstance->request();
 				}
 				break;
 			}

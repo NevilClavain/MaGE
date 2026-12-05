@@ -65,32 +65,26 @@ m_localLogger("RenderingQueueSystem", mage::core::logger::Configuration::getInst
 		{
 			if (mage::core::EntitygraphEvents::ENTITYGRAPHNODE_REMOVED == p_event)
 			{		
-				rendering::Queue* current_queue{ nullptr };
+				// Search parent hierarchy for a rendering queue
+				core::Entity* curr_parent{ p_removed_entity.getParent() };
 
-				for (auto it = m_entitygraph.preBegin(); it != m_entitygraph.preEnd(); ++it)
+				while (curr_parent)
 				{
-					const auto current_entity{ it->data() };
-					const auto currEntityId{ current_entity->getId() };
-
-					if (current_entity->hasAspect(mage::core::renderingAspect::id))
+					if (curr_parent->hasAspect(mage::core::renderingAspect::id))
 					{
-						const auto& rendering_aspect{ current_entity->aspectAccess(mage::core::renderingAspect::id) };
+						const auto& rendering_aspect{ curr_parent->aspectAccess(mage::core::renderingAspect::id) };
 
 						const auto rendering_queues_list{ rendering_aspect.getComponentsByType<rendering::Queue>() };
 						if (rendering_queues_list.size() > 0)
 						{
 							auto& renderingQueue{ rendering_queues_list.at(0)->getPurpose() };
-							current_queue = &renderingQueue;
+
+							// found the parent entity with a rendering queue
+							removeFromRenderingQueue(p_removed_entity.getId(), renderingQueue);
+							break;
 						}
 					}
-
-					if (currEntityId == p_removed_entity.getId() && 
-						current_queue)
-					{
-						// found the entity that will be removed...
-
-						removeFromRenderingQueue(p_removed_entity.getId(), *current_queue);
-					}
+					curr_parent = curr_parent->getParent();
 				}
 			}
 		}
@@ -404,7 +398,7 @@ void RenderingQueueSystem::handleRenderingQueuesState(Entity* p_entity, renderin
 									}
 									else
 									{
-										_EXCEPTION("Missing rendertarget texture on requested stage for BUFFER_RENDERING queue : " + p_renderingQueue.getName());
+										_EXCEPTION("Missing rendertarget texture on requested stage for BUFFER_RENDERING queue : " + p_renderingQueue.getName() + " stage " + std::to_string(queue_target_stage));
 									}
 
 									_MAGE_DEBUG(m_localLogger, "rendering queue " + p_renderingQueue.getName() + " set to READY, BUFFER_RENDERING")
@@ -661,7 +655,10 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 
 					//////////////////////////////// check shaders are D3D11 ready
 
-					if (Shader::State::RENDERERLOADED != vshader.getState() || Shader::State::RENDERERLOADED != pshader.getState())
+					const auto v_shader_state{ vshader.getState() };
+					const auto p_shader_state { pshader.getState() };
+
+					if (Shader::State::RENDERERLOADED != v_shader_state || Shader::State::RENDERERLOADED != p_shader_state)
 					{
 						resources_D3D11ready = false;
 					}
@@ -701,7 +698,9 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 					{
 						const auto& staged_texture{ e->getPurpose() };
 
-						if (Texture::State::RENDERERLOADED != staged_texture.second.getState())
+						const auto staged_texture_state { staged_texture.second.getState() };
+
+						if (Texture::State::RENDERERLOADED != staged_texture_state)
 						{
 							resources_D3D11ready = false;
 						}

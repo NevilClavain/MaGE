@@ -80,7 +80,16 @@ private:
 
     bool                                                        m_appReady{ false };
 
+    std::default_random_engine                                  m_random_engine;
+    std::uniform_int_distribution<int>*                         m_distribution{ nullptr };
+
+    std::unordered_map<std::string, mage::AnimationKeys>        m_raptor_animations;
+
+
     void                            resource_system_events();
     void                            d3d11_system_events();
+    void                            animation_system_events();
+
+    void                            choose_animation();
 
 };

@@ -19,7 +19,7 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
@@ -112,7 +112,7 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
@@ -222,7 +222,7 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
@@ -312,12 +312,16 @@
         "#frozen"
       ],
 
+      "meshe_size": 2600.0,
+
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
-        "ZdepthChannelScene_Entity"
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
       ],
 
       "instances_factory": {
@@ -385,12 +389,16 @@
         "#frozen"
       ],
 
+      "meshe_size": 20.0,
+
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
-        "ZdepthChannelScene_Entity"
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
       ],
 
       "instances_factory": {
@@ -500,12 +508,16 @@
         "#frozen"
       ],
 
+      "meshe_size": 20.0,
+
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
-        "ZdepthChannelScene_Entity"
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
       ],
 
       "instances_factory": {
@@ -569,6 +581,112 @@
       }
     },
 
+
+
+
+
+    {
+      "file": "raptor",
+      "file_string_args": [
+        {
+          "key": "@id",
+          "value": "raptor_Entity"
+        }
+      ],
+
+      "tags": [
+        "#static",
+        "#frozen",
+        "#skinning"
+      ],
+
+      "meshe_size": 15.0,
+
+      "rendergraph_parts": [
+        "DiffuseChannelScene_Entity",
+        "AmbientLitChannelScene_Entity",
+        "EmissiveLitChannelScene_Entity",
+        "DirectionalLitChannelScene_Entity",
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
+      ],
+
+      "instances_factory": {
+        "animators": [
+          {
+            "descr": "raptor_Entity pos animator",
+
+            "matrix_factory_chain": [
+
+              {
+                "type": "translation",
+
+                "x_direct_value": {
+                  "descr": "raptor_Entity pos in x part I",
+                  "value": 0
+                },
+
+                "y_datacloud_value": {
+                  "descr": "raptor_Entity pos in y part I",
+                  "var_name": "app.skydomeInnerRadius"
+                },
+
+                "z_direct_value": {
+                  "descr": "raptor_Entity pos in z part I",
+                  "value": 0
+                }
+              },
+              {
+                "type": "translation",
+
+                "x_direct_value": {
+                  "descr": "raptor_Entity pos in x part II",
+                  "value": -42
+                },
+
+                "y_datacloud_value": {
+                  "descr": "raptor_Entity pos in y part II",
+                  "var_name": "app.groundLevel"
+                },
+
+                "z_direct_value": {
+                  "descr": "raptor_Entity pos in z part II",
+                  "value": -52
+                }
+              },
+
+              {
+                "type": "scaling",
+
+                "x_direct_value": {
+                  "descr": "raptor_Entity scale in x",
+                  "value": 0.03
+                },
+
+                "y_direct_value": {
+                  "descr": "raptor_Entity scale in y",
+                  "value": 0.03
+                },
+
+
+                "z_direct_value": {
+                  "descr": "raptor_Entity scale in z",
+                  "value": 0.03
+                }
+              }
+
+            ]
+          }
+        ]
+      }
+    },
+
+
+
+
+
+
     {
       "file": "sphere",
       "file_string_args": [
@@ -583,12 +701,16 @@
         "#frozen"
       ],
 
+      "meshe_size": 10.0,
+
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
-        "ZdepthChannelScene_Entity"
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
       ],
 
       "instances_factory": {
@@ -687,12 +809,14 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
         "ZdepthChannelScene_Entity"
       ],
+
+      "meshe_size": 1.5,
 
       "instances_factory": {
         "animators": [
@@ -700,7 +824,7 @@
 
         "animator_repeat": [
           {
-            "number": 500,
+            "number": 0,
 
             "animator": {
               "descr": "g_grass_Entity pos animator",
@@ -783,12 +907,16 @@
         "#frozen"
       ],
 
+      "meshe_size": 20.0,
+
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "AmbientLitChannelScene_Entity",
         "EmissiveLitChannelScene_Entity",
         "DirectionalLitChannelScene_Entity",
-        "ZdepthChannelScene_Entity"
+        "ZdepthChannelScene_Entity",
+        "ShadowMapChannelScene_Entity",
+        "ShadowsChannelScene_Entity"
       ],
 
       "instances_factory": {
@@ -870,7 +998,7 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "EmissiveLitChannelScene_Entity"
       ],
 
@@ -959,7 +1087,7 @@
       ],
 
       "rendergraph_parts": [
-        "TextureChannelScene_Entity",
+        "DiffuseChannelScene_Entity",
         "EmissiveLitChannelScene_Entity"
       ],
 

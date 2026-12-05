@@ -29,8 +29,8 @@
 #include "logger_service.h"
 #include "logging.h"
 #include "renderingqueuesystem.h"
-#include "scenestreamersystem.h"
-
+#include "streamersystem.h"
+#include "d3d11system.h"
 #include "sysengine.h"
 #include "datacloud.h"
 #include "aspects.h"
@@ -197,8 +197,6 @@ void ModuleImpl::onEndKeyPress(long p_key)
 			renderingQueueSystemInstance->setViewGroupMainView("openenv_main_graph", "camera_Entity");
 		}
 	}
-
-
 	else if (VK_F7 == p_key)
 	{
 		auto tc{ TimeControl::getInstance() };
@@ -216,30 +214,44 @@ void ModuleImpl::onEndKeyPress(long p_key)
 
 	else if (VK_F8 == p_key)
 	{
-		auto sceneStreamerSystem{ SystemEngine::getInstance()->getSystem(sceneStreamSystemSlot) };
-		auto sceneStreamerSystemInstance{ dynamic_cast<mage::SceneStreamerSystem*>(sceneStreamerSystem) };
+		//auto streamerSystem{ SystemEngine::getInstance()->getSystem(streamerSystemSlot) };
+		//auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(streamerSystem) };
 
 		//...
+
+		auto d3d11System{ SystemEngine::getInstance()->getSystem(d3d11SystemSlot) };
+		auto d3d11SystemInstance{ dynamic_cast<mage::D3D11System*>(d3d11System) };
+
+		//d3d11SystemInstance->dumpRenderingBuffer("CONTENT_FROM_RENDERINGQUEUE_DiffuseChannelScene_Entity", "CONTENT_FROM_RENDERINGQUEUE_DiffuseChannelScene_Entity.jpg");
+		//d3d11SystemInstance->dumpRenderingBuffer("CONTENT_FROM_RENDERINGQUEUE_combiner_cumul_3_RGB__0_queue", "CONTENT_FROM_RENDERINGQUEUE_combiner_cumul_3_RGB__0_queue.jpg");
+		//d3d11SystemInstance->dumpRenderingBuffer("CONTENT_FROM_RENDERINGQUEUE_DirectionalLitChannelScene_Entity", "CONTENT_FROM_RENDERINGQUEUE_DirectionalLitChannelScene_Entity.jpg");
+
+		d3d11SystemInstance->dumpRenderingBuffer("CONTENT_FROM_RENDERINGQUEUE_ShadowMapChannelScene_Entity", "CONTENT_FROM_RENDERINGQUEUE_ShadowMapChannelScene_Entity.jpg");
+		d3d11SystemInstance->dumpRenderingBuffer("CONTENT_FROM_RENDERINGQUEUE_ShadowsChannelScene_Entity", "CONTENT_FROM_RENDERINGQUEUE_ShadowsChannelScene_Entity.jpg");
+
+		::MessageBox(0, "Render target dump done", "Mage", MB_OK | MB_ICONINFORMATION);
 	}
 
 	else if (VK_F9 == p_key)
 	{
-		//helpers::logEntitygraph(m_entitygraph);
+		helpers::logEntitygraph(m_entitygraph);
+		helpers::logEntitygraph(m_entitygraph, mage::helpers::EntitygraphDumpMode::ENTITYGRAPH_DUMP_MODE_ENTITY_ID_AND_QUEUES);
 		
 		auto renderingQueueSystem{ SystemEngine::getInstance()->getSystem(renderingQueueSystemSlot) };
 		auto renderingQueueSystemInstance{ dynamic_cast<mage::RenderingQueueSystem*>(renderingQueueSystem) };
 
-		renderingQueueSystemInstance->requestRenderingqueueLogging("TextureChannelScene_Entity");
-		renderingQueueSystemInstance->requestRenderingqueueLogging("AmbientLitChannelScene_Entity");
-		renderingQueueSystemInstance->requestRenderingqueueLogging("EmissiveLitChannelScene_Entity");
+		//renderingQueueSystemInstance->requestRenderingqueueLogging("DiffuseChannelScene_Entity");
+		//renderingQueueSystemInstance->requestRenderingqueueLogging("AmbientLitChannelScene_Entity");
+		//renderingQueueSystemInstance->requestRenderingqueueLogging("EmissiveLitChannelScene_Entity");
+		renderingQueueSystemInstance->requestRenderingqueueLogging("ShadowsChannelScene_Entity");
 		
 		
 
-		//auto sceneStreamerSystem{ SystemEngine::getInstance()->getSystem(sceneStreamSystemSlot) };
-		//auto sceneStreamerSystemInstance{ dynamic_cast<mage::SceneStreamerSystem*>(sceneStreamerSystem) };
+		//auto streamerSystem{ SystemEngine::getInstance()->getSystem(streamerSystemSlot) };
+		//auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(streamerSystem) };
 
-		////sceneStreamerSystemInstance->dumpXTreeEntities();
-		//sceneStreamerSystemInstance->dumpXTree();
+		////streamerSystemInstance->dumpXTreeEntities();
+		//streamerSystemInstance->dumpXTree();
 
 		::MessageBox(0, "Log dump done", "Mage", MB_OK | MB_ICONINFORMATION);
 	}
@@ -318,18 +330,18 @@ void ModuleImpl::onEndKeyPress(long p_key)
 
 	else if (VK_SPACE == p_key)
 	{
-		auto sceneStreamerSystemInstance{ dynamic_cast<mage::SceneStreamerSystem*>(SystemEngine::getInstance()->getSystem(sceneStreamSystemSlot)) };
+		auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(SystemEngine::getInstance()->getSystem(streamerSystemSlot)) };
 
 		static bool draw_it{ true };
 
 		if(draw_it)
 		{ 
-			sceneStreamerSystemInstance->requestEntityRendering("wall_Entity", false);
+			streamerSystemInstance->requestEntityRendering("wall_Entity", false);
 			draw_it = false;
 		}
 		else
 		{
-			sceneStreamerSystemInstance->requestEntityRendering("wall_Entity", true);
+			streamerSystemInstance->requestEntityRendering("wall_Entity", true);
 			draw_it = true;
 		}
 		

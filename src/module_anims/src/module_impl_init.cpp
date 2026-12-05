@@ -351,7 +351,7 @@ void ModuleImpl::d3d11_system_events()
 					complete_install_shadows_renderer_objects();
 
 					auto resourceSystemInstance{ dynamic_cast<mage::ResourceSystem*>(SystemEngine::getInstance()->getSystem(resourceSystemSlot)) };
-					resourceSystemInstance->request();
+					//resourceSystemInstance->request();
 
 					m_appReady = true;
 				}
@@ -481,8 +481,7 @@ void ModuleImpl::complete_install_shadows_renderer_objects()
 			{
 				{ "bufferRendering_Scene_ShadowsChannel_Queue_Entity",
 					{
-						{ std::make_pair("mage.rendering.shadow_bias", "shadow_bias") },
-						{ std::make_pair("mage.rendering.shadowmap_resol", "shadowmap_resol") }
+						{ std::make_pair("mage.rendering.shadows_bias", "shadows_bias") }
 					}
 				}
 			}

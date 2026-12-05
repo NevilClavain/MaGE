@@ -15,7 +15,7 @@
       "channels": {
         "configs": [
           {
-            "rendering_channel_type": "texture",
+            "rendering_channel_type": "diffuse",
             "textures_files_list": [
               {
                 "stage": 0,
@@ -27,6 +27,18 @@
             "pshader": "scene_texture1stage_keycolor_ps"
           },
 
+          {
+            "rendering_channel_type": "shadows_map",
+
+            "vshader": "scene_zdepth_vs",
+            "pshader": "scene_zdepth_ps"
+          },
+          {
+            "rendering_channel_type": "shadows",
+
+            "vshader": "scene_shadowsmask_vs",
+            "pshader": "scene_shadowsmask_ps"
+          },
           {
             "rendering_channel_type": "ambient_lit",
 
@@ -84,6 +96,16 @@
               {
                 "datacloud_name": "mage.scene.light0.dir",
                 "param_name": "light_dir"
+              }
+            ]
+          },
+
+          {
+            "rendering_channel_type": "shadows",
+            "shaders_params": [
+              {
+                "datacloud_name": "mage.rendering.shadows_bias",
+                "param_name": "shadows_bias"
               }
             ]
           }
