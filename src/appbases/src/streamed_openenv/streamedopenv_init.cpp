@@ -278,6 +278,60 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 				
 					streamerSystemInstance->buildRendergraphPart(bp, "screenRendering_Filter_DirectForward_Quad_Entity", w_width, w_height, characteristics_v_width, characteristics_v_height);
 
+					///////HERE/////////
+
+					{
+
+						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "sphere2_Entity") };
+						const auto entity{ entityNode.data() };
+
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
+
+						tags_aspect.addComponent<core::tagsAspect::GraphDomain>("domain", core::tagsAspect::GraphDomain::SCENEGRAPH);
+						std::unordered_set<std::string> str_tags;
+						str_tags.insert("#static");
+						str_tags.insert("#frozen");						
+						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
+
+						streaming_aspect.addComponent<double>("meshe_size", 10.0);
+						streaming_aspect.addComponent<std::string>("json_source", "sphere");
+						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
+						{ 
+							"DiffuseChannelScene_Entity",
+							"AmbientLitChannelScene_Entity",
+							"EmissiveLitChannelScene_Entity",
+							"DirectionalLitChannelScene_Entity",
+							"ZdepthChannelScene_Entity",
+							"ShadowMapChannelScene_Entity",
+							"ShadowsChannelScene_Entity"						
+						});
+
+						//// complete world aspect
+
+						//world_aspect.addComponent<transform::WorldPosition>("position");
+						//world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						//(
+						//	{},
+						//	[=](const core::ComponentContainer& p_world_aspect,
+						//		const core::ComponentContainer& p_time_aspect,
+						//		const transform::WorldPosition&,
+						//		const std::unordered_map<std::string, std::string>&)
+						//	{
+
+						//		maths::Matrix positionmat;
+						//		positionmat.translation(-260.0, skydomeInnerRadius + groundLevel + 20.0, -40.0);
+
+						//		transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+						//		wp.local_pos = wp.local_pos * positionmat;
+						//	}
+						//));
+
+					}
+
+					////////////////////
+
 					mage::core::FileContent<char> openEnvSceneFileContent("./module_streamed_anims_config/open_env_scene.json");
 					openEnvSceneFileContent.load();
 

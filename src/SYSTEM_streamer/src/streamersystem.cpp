@@ -743,7 +743,7 @@ void StreamerSystem::buildScenegraphPart(const std::string& p_jsonsource, const 
                 }
             }
 
-            buildScenegraphEntity(entityFileContent.getData(), e.rendergraph_parts, instance_animator, e.tags, e.meshe_size, p_parentEntityId, p_perspective_projection, file_string_args_1, e.file_realvector3_args, generators);
+            build_scenegraph_entity(entityFileContent.getData(), e.rendergraph_parts, instance_animator, e.tags, e.meshe_size, p_parentEntityId, p_perspective_projection, file_string_args_1, e.file_realvector3_args, generators);
             index++;
         }
 
@@ -768,7 +768,7 @@ void StreamerSystem::buildScenegraphPart(const std::string& p_jsonsource, const 
 
                 const auto instance_animator{ instance_animator_repeat.animator };
 
-                buildScenegraphEntity(entityFileContent.getData(), e.rendergraph_parts, instance_animator, e.tags, e.meshe_size, p_parentEntityId, p_perspective_projection, file_string_args_2, e.file_realvector3_args, generators);
+                build_scenegraph_entity(entityFileContent.getData(), e.rendergraph_parts, instance_animator, e.tags, e.meshe_size, p_parentEntityId, p_perspective_projection, file_string_args_2, e.file_realvector3_args, generators);
                 index++;
             }
         }
@@ -776,7 +776,7 @@ void StreamerSystem::buildScenegraphPart(const std::string& p_jsonsource, const 
     }
 }
 
-void StreamerSystem::buildScenegraphEntity(const std::string& p_jsonsource, const std::vector<std::string>& p_rendergraph_parts,
+void StreamerSystem::build_scenegraph_entity(const std::string& p_jsonsource, const std::vector<std::string>& p_rendergraph_parts,
                                                                                     const json::Animator& p_animator, 
                                                                                     const std::vector<std::string>& p_tags, 
                                                                                     double p_meshe_size,

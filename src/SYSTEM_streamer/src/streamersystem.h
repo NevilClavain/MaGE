@@ -972,16 +972,6 @@ namespace mage
         void buildScenegraphPart(const std::string& p_jsonsource, const std::string& p_parentEntityId, const mage::core::maths::Matrix p_perspective_projection);
 
 
-        void buildScenegraphEntity(const std::string& p_jsonsource, 
-                                    const std::vector<std::string>& p_rendergraph_parts, 
-                                    const json::Animator& p_animator, 
-                                    const std::vector<std::string>& p_tags, 
-                                    double p_meshe_size,
-                                    const std::string& p_parentEntityId,
-                                    const mage::core::maths::Matrix p_perspective_projection,                                     
-                                    const std::unordered_map<std::string, std::string> p_file_args, 
-                                    const std::vector<json::Real3Vector>& p_file_realvector3_args,
-                                    const std::unordered_map<std::string, std::unique_ptr<IValueGenerator>>& p_generators);
 
 
         void buildViewgroup(const std::string& p_jsonsource, int p_renderingQueueSystemSlot, int p_resourceSystemSlot);
@@ -1051,6 +1041,18 @@ namespace mage
                                     const std::string& p_current_parent, 
                                     const std::string& p_entity_name,
                                     int p_target_stage);
+
+        void build_scenegraph_entity(const std::string& p_jsonsource,
+            const std::vector<std::string>& p_rendergraph_parts,
+            const json::Animator& p_animator,
+            const std::vector<std::string>& p_tags,
+            double p_meshe_size,
+            const std::string& p_parentEntityId,
+            const mage::core::maths::Matrix p_perspective_projection,
+            const std::unordered_map<std::string, std::string> p_file_args,
+            const std::vector<json::Real3Vector>& p_file_realvector3_args,
+            const std::unordered_map<std::string, std::unique_ptr<IValueGenerator>>& p_generators);
+
 
 
         bool                                                                                    m_enabled{ false };
