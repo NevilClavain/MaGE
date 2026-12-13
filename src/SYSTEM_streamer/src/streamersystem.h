@@ -971,7 +971,7 @@ namespace mage
 
         void buildScenegraphPart(const std::string& p_jsonsource, const std::string& p_parentEntityId, const mage::core::maths::Matrix p_perspective_projection);
 
-
+		void registerEntity(core::Entity* p_entity);
 
 
         void buildViewgroup(const std::string& p_jsonsource, int p_renderingQueueSystemSlot, int p_resourceSystemSlot);

@@ -285,18 +285,15 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "sphere2_Entity") };
 						const auto entity{ entityNode.data() };
 
-						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
 						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
-						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
-
-						tags_aspect.addComponent<core::tagsAspect::GraphDomain>("domain", core::tagsAspect::GraphDomain::SCENEGRAPH);
 						std::unordered_set<std::string> str_tags;
 						str_tags.insert("#static");
 						str_tags.insert("#frozen");						
 						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
 
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
 						streaming_aspect.addComponent<double>("meshe_size", 10.0);
-						streaming_aspect.addComponent<std::string>("json_source", "sphere");
+						streaming_aspect.addComponent<std::string>("json_file", "sphere");
 						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
 						{ 
 							"DiffuseChannelScene_Entity",
@@ -309,24 +306,25 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						});
 
 						//// complete world aspect
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						(
+							{},
+							[=](const core::ComponentContainer& p_world_aspect,
+								const core::ComponentContainer& p_time_aspect,
+								const transform::WorldPosition&,
+								const std::unordered_map<std::string, std::string>&)
+							{
 
-						//world_aspect.addComponent<transform::WorldPosition>("position");
-						//world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
-						//(
-						//	{},
-						//	[=](const core::ComponentContainer& p_world_aspect,
-						//		const core::ComponentContainer& p_time_aspect,
-						//		const transform::WorldPosition&,
-						//		const std::unordered_map<std::string, std::string>&)
-						//	{
+								maths::Matrix positionmat;
+								positionmat.translation(-260.0, skydomeInnerRadius + groundLevel + 20.0, -40.0);
 
-						//		maths::Matrix positionmat;
-						//		positionmat.translation(-260.0, skydomeInnerRadius + groundLevel + 20.0, -40.0);
+								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+								wp.local_pos = wp.local_pos * positionmat;
+							}
+						));
 
-						//		transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
-						//		wp.local_pos = wp.local_pos * positionmat;
-						//	}
-						//));
+						streamerSystemInstance->registerEntity(entity);
 
 					}
 

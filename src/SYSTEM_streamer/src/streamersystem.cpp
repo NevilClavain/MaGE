@@ -795,9 +795,9 @@ void StreamerSystem::build_scenegraph_entity(const std::string& p_jsonsource, co
         _EXCEPTION("Cannot parse scenegraph entity: " + errorStr);
     }
 
-    const std::function<void(const json::ScenegraphEntity&, const std::string&, const json::Animator&, int)> browseHierarchy
+    const std::function<void(const json::ScenegraphEntity&, const std::string&, const json::Animator&)> browseHierarchy
     {
-        [&](const json::ScenegraphEntity& p_node, const std::string& p_parent_id, const json::Animator& p_animator, int depth)
+        [&](const json::ScenegraphEntity& p_node, const std::string& p_parent_id, const json::Animator& p_animator)
         {
             const std::string entity_id { filter_arguments_stack(p_node.id, p_file_args) };
 
@@ -1069,17 +1069,119 @@ void StreamerSystem::build_scenegraph_entity(const std::string& p_jsonsource, co
             // recursive call
             for (auto& e : p_node.subs)
             {
-                browseHierarchy(e, entity_id, e.world_aspect.animator, depth + 1);
+                browseHierarchy(e, entity_id, e.world_aspect.animator);
             }
         }
     };
 
     for (const auto& e : sgc.subs)
     {
-        browseHierarchy(e, p_parentEntityId, p_animator, 0);
+        browseHierarchy(e, p_parentEntityId, p_animator);
+    }
+}
+
+
+void StreamerSystem::registerEntity(core::Entity* p_entity)
+{
+    if (!p_entity->hasAspect(core::streamingAspect::id))
+    {
+		_EXCEPTION("Entity " + p_entity->getId() + " has no streaming aspect");
     }
 
+    const std::string entity_id{ p_entity->getId() };
+
+    
+    ///////// Create time aspect
+    auto& time_aspect{ p_entity->makeAspect(core::timeAspect::id) };
+
+
+
+
+	///////// Streaming aspect
+	
+    auto& streaming_aspect{ p_entity->aspectAccess(core::streamingAspect::id) };
+    m_objects_sizes[entity_id] = streaming_aspect.getComponent<double>("meshe_size")->getPurpose();
+
+    const std::vector <std::string> rendergraph_parts{ streaming_aspect.getComponent<std::vector<std::string>>("rendergraph_parts")->getPurpose() };
+    for (size_t i = 0; i < rendergraph_parts.size(); i++)
+    {
+        m_scene_entities_rg_parts[entity_id].insert(rendergraph_parts[i]);
+    }
+
+	///////// Streaming aspect - json file 
+	const std::string json_file{ streaming_aspect.getComponent<std::string>("json_file")->getPurpose() };
+
+    mage::core::FileContent<char> entityFileContent("./module_streamed_anims_config/" + json_file + ".json");
+    entityFileContent.load();
+
+	const std::string json_source{ entityFileContent.getData() };
+
+    json::ScenegraphEntitiesCollection sgc;
+    JS::ParseContext parseContext(json_source);
+    if (parseContext.parseTo(sgc) != JS::Error::NoError)
+    {
+        const auto errorStr{ parseContext.makeErrorString() };
+        _EXCEPTION("Cannot parse scenegraph entity: " + errorStr);
+    }
+
+    const json::ScenegraphEntity sge{ sgc.subs.at(0) };
+       
+    auto& resource_aspect{ p_entity->makeAspect(core::resourcesAspect::id) };
+    resource_aspect.addComponent< std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair(sge.resource_aspect.meshe.meshe_id, sge.resource_aspect.meshe.filename), TriangleMeshe()));
+    
+    if (sge.channels.configs.size() > 0) // store only entites that can be "rendered" -> those with number of channels > 0
+    {
+        if (m_entity_renderings.count(entity_id) > 0)
+        {
+            _EXCEPTION("Already registered " + entity_id);
+        }
+        else
+        {
+            EntityRendering rendering_infos(sge.channels);
+            m_entity_renderings[entity_id] = rendering_infos;
+        }
+    }
+
+    //////////////////////////////////////////////////////////////////
+
+    register_scene_entity(p_entity);
+
+
+    //////////////////////////////////////////////////////////////////
+
+	auto& tags_aspect{ p_entity->aspectAccess(core::tagsAspect::id) };
+    tags_aspect.addComponent<core::tagsAspect::GraphDomain>("domain", core::tagsAspect::GraphDomain::SCENEGRAPH);
+
+	auto& world_aspect{ p_entity->aspectAccess(core::worldAspect::id) };
+    world_aspect.addComponent<transform::WorldPosition>("position");
+
+
+	/////////// Skinning aspect
+    const bool skinning_tag{ mage::helpers::checkTag(p_entity, "#skinning") };
+    if (skinning_tag)
+    {
+        auto& meshe_animations_aspect{ p_entity->makeAspect(core::animationsAspect::id) };
+        meshe_animations_aspect.addComponent<int>("eg.std.animationbonesArrayArgIndex", 0);
+
+
+        meshe_animations_aspect.addComponent<std::list<std::string>>("eg.std.animationsIdList");
+        meshe_animations_aspect.addComponent<std::list<std::pair<std::string, AnimationKeys>>>("eg.std.animationsList");
+
+        meshe_animations_aspect.addComponent<core::TimeMark>("eg.std.animationsTimeMark", TimeControl::getInstance()->buildTimeMark());
+
+        meshe_animations_aspect.addComponent<std::string>("eg.std.currentAnimationId");
+        meshe_animations_aspect.addComponent<AnimationKeys>("eg.std.currentAnimation");
+
+
+        meshe_animations_aspect.addComponent<double>("eg.std.currentAnimationTicksDuration");
+        meshe_animations_aspect.addComponent<double>("eg.std.currentAnimationSecondsDuration");
+        meshe_animations_aspect.addComponent<double>("eg.std.currentAnimationTicksProgress");
+        meshe_animations_aspect.addComponent<double>("eg.std.currentAnimationSecondsProgress");
+
+        meshe_animations_aspect.addComponent<std::vector<std::pair<std::string, Shader>*>>("target_vshaders");
+    }
 }
+
 
 void StreamerSystem::register_scene_entity(mage::core::Entity* p_entity)
 {
