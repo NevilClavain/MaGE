@@ -1109,36 +1109,38 @@ void StreamerSystem::registerEntity(core::Entity* p_entity)
     }
 
 	///////// Streaming aspect - json file 
-	const std::string json_file{ streaming_aspect.getComponent<std::string>("json_file")->getPurpose() };
+	//const std::string& json_file{ streaming_aspect.getComponent<std::string>("json_file")->getPurpose() };
 
-    mage::core::FileContent<char> entityFileContent("./module_streamed_anims_config/" + json_file + ".json");
-    entityFileContent.load();
-
-	const std::string json_source{ entityFileContent.getData() };
-
-    json::ScenegraphEntitiesCollection sgc;
-    JS::ParseContext parseContext(json_source);
-    if (parseContext.parseTo(sgc) != JS::Error::NoError)
+    const auto json_file_comp{ streaming_aspect.getComponent<std::string>("json_file") };
+    if (json_file_comp)
     {
-        const auto errorStr{ parseContext.makeErrorString() };
-        _EXCEPTION("Cannot parse scenegraph entity: " + errorStr);
-    }
+		const std::string& json_file{ json_file_comp->getPurpose() };
 
-    const json::ScenegraphEntity sge{ sgc.subs.at(0) };
-       
-    auto& resource_aspect{ p_entity->makeAspect(core::resourcesAspect::id) };
-    resource_aspect.addComponent< std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair(sge.resource_aspect.meshe.meshe_id, sge.resource_aspect.meshe.filename), TriangleMeshe()));
-    
-    if (sge.channels.configs.size() > 0) // store only entites that can be "rendered" -> those with number of channels > 0
-    {
-        if (m_entity_renderings.count(entity_id) > 0)
+        mage::core::FileContent<char> entityFileContent("./module_streamed_anims_config/" + json_file + ".json");
+        entityFileContent.load();
+        const std::string json_source{ entityFileContent.getData() };
+        json::ScenegraphEntitiesCollection sgc;
+        JS::ParseContext parseContext(json_source);
+        if (parseContext.parseTo(sgc) != JS::Error::NoError)
         {
-            _EXCEPTION("Already registered " + entity_id);
+            const auto errorStr{ parseContext.makeErrorString() };
+            _EXCEPTION("Cannot parse scenegraph entity: " + errorStr);
         }
-        else
+        const json::ScenegraphEntity sge{ sgc.subs.at(0) };
+        auto& resource_aspect{ p_entity->makeAspect(core::resourcesAspect::id) };
+		resource_aspect.addComponent< std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair(sge.resource_aspect.meshe.meshe_id, sge.resource_aspect.meshe.filename), TriangleMeshe()));
+
+        if (sge.channels.configs.size() > 0) // store only entites that can be "rendered" -> those with number of channels > 0
         {
-            EntityRendering rendering_infos(sge.channels);
-            m_entity_renderings[entity_id] = rendering_infos;
+            if (m_entity_renderings.count(entity_id) > 0)
+            {
+                _EXCEPTION("Already registered " + entity_id);
+            }
+            else
+            {
+                EntityRendering rendering_infos(sge.channels);
+                m_entity_renderings[entity_id] = rendering_infos;
+            }
         }
     }
 
