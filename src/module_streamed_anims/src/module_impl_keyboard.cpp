@@ -243,15 +243,15 @@ void ModuleImpl::onEndKeyPress(long p_key)
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("DiffuseChannelScene_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("AmbientLitChannelScene_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("EmissiveLitChannelScene_Entity");
-		renderingQueueSystemInstance->requestRenderingqueueLogging("ShadowsChannelScene_Entity");
+		//renderingQueueSystemInstance->requestRenderingqueueLogging("ShadowsChannelScene_Entity");
 		
 		
 
-		//auto streamerSystem{ SystemEngine::getInstance()->getSystem(streamerSystemSlot) };
-		//auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(streamerSystem) };
+		auto streamerSystem{ SystemEngine::getInstance()->getSystem(streamerSystemSlot) };
+		auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(streamerSystem) };
 
-		////streamerSystemInstance->dumpXTreeEntities();
-		//streamerSystemInstance->dumpXTree();
+		streamerSystemInstance->dumpXTreeEntities();
+		streamerSystemInstance->dumpXTree();
 
 		::MessageBox(0, "Log dump done", "Mage", MB_OK | MB_ICONINFORMATION);
 	}

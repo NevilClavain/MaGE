@@ -1127,8 +1127,12 @@ void StreamerSystem::registerEntity(core::Entity* p_entity)
             _EXCEPTION("Cannot parse scenegraph entity: " + errorStr);
         }
         const json::ScenegraphEntity sge{ sgc.subs.at(0) };
-        auto& resource_aspect{ p_entity->makeAspect(core::resourcesAspect::id) };
-		resource_aspect.addComponent< std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair(sge.resource_aspect.meshe.meshe_id, sge.resource_aspect.meshe.filename), TriangleMeshe()));
+
+        if(sge.resource_aspect.meshe.filename != "")
+        {
+            auto& resource_aspect{ p_entity->makeAspect(core::resourcesAspect::id) };
+		    resource_aspect.addComponent< std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair(sge.resource_aspect.meshe.meshe_id, sge.resource_aspect.meshe.filename), TriangleMeshe()));
+        }
 
         if (sge.channels.configs.size() > 0) // store only entites that can be "rendered" -> those with number of channels > 0
         {
@@ -1569,6 +1573,12 @@ void StreamerSystem::requestEntityRendering(const std::string& p_entity_id, bool
 
 void StreamerSystem::register_to_queues(const json::Channels& p_channels, mage::core::Entity* p_entity)
 {
+
+    if(p_entity->getId() == "wireframesquare_Entity")
+    {
+        _asm nop
+	}
+
     const auto renderingHelper{ mage::helpers::RenderingChannels::getInstance() };
 
     const std::unordered_map<std::string, rendering::RenderState::Operation> rs_op_aig

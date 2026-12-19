@@ -1169,6 +1169,7 @@ namespace mage
         for (auto& xe : p_xtree_entities)
         {
             core::Entity* entity{ xe.second.entity };
+
             const auto& world_aspect{ entity->aspectAccess(worldAspect::id) };
 
             const auto& entity_worldposition_list{ world_aspect.getComponentsByType<transform::WorldPosition>() };
@@ -1189,6 +1190,8 @@ namespace mage
                 }
                 else if (entity->hasAspect(resourcesAspect::id))
                 {
+                    const double meshe_size{ m_objects_sizes.at(entity->getId()) };
+
                     const auto& resources_aspect{ entity->aspectAccess(resourcesAspect::id) };
 
                     const auto meshes_list{ resources_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>() };
@@ -1198,9 +1201,7 @@ namespace mage
                         TriangleMeshe& meshe{ meshe_descr.second };
 
                         if (TriangleMeshe::State::RENDERERLOADED == meshe.getState())
-                        {
-                            //const double meshe_size{ meshe.getSize() }; /// ICI !!!
-                            const double meshe_size{ m_objects_sizes.at(entity->getId()) };
+                        {                                                        
                             p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);                            
                         }
                     }
