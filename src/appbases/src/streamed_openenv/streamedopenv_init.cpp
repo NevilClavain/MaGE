@@ -142,6 +142,10 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 					dataCloud->registerData<maths::Real4Vector>("mage.rendering.white_color");
 					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.white_color", maths::Real4Vector(1.0, 1.0, 1.0, 1));
 
+					dataCloud->registerData<maths::Real4Vector>("mage.rendering.red_color");
+					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.red_color", maths::Real4Vector(1.0, 0.0, 0.0, 1));
+
+
 
 					dataCloud->registerData<maths::Real4Vector>("mage.scene.light0.dir");
 					
@@ -371,10 +375,10 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						//square.push({ 3, 0 });
 
 						TriangleMeshe square;
-						square.push(Vertex(-0.5, -0.5, 0.0));
-						square.push(Vertex(0.5, -0.5, 0.0));
-						square.push(Vertex(0.5, 0.5, 0.0));
-						square.push(Vertex(-0.5, 0.5, 0.0));
+						square.push(Vertex(-3, -3, 0.0));
+						square.push(Vertex(3, -3, 0.0));
+						square.push(Vertex(3, 3, 0.0));
+						square.push(Vertex(-3, 3, 0.0));
 
 						TrianglePrimitive<unsigned int> t1{ 0, 1, 2 };
 						TrianglePrimitive<unsigned int> t2{ 0, 2, 3 };
@@ -405,7 +409,7 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 							{
 
 								maths::Matrix positionmat;
-								positionmat.translation(-260.0, skydomeInnerRadius + groundLevel + 25.0, -40.0);
+								positionmat.translation(-60.0, skydomeInnerRadius + groundLevel + 6.0, -40.0);
 
 								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
 								wp.local_pos = wp.local_pos * positionmat;

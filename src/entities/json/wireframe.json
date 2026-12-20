@@ -47,7 +47,7 @@
             "rendering_channel_type": "diffuse",
             "shaders_params": [
               {
-                "datacloud_name": "mage.rendering.white_color",
+                "datacloud_name": "mage.rendering.red_color",
                 "param_name": "color"
               }
             ]
@@ -57,7 +57,7 @@
             "rendering_channel_type": "ambient_lit",
             "shaders_params": [
               {
-                "datacloud_name": "mage.rendering.white_color",
+                "datacloud_name": "mage.rendering.red_color",
                 "param_name": "color"
               }
             ]
@@ -67,7 +67,7 @@
             "rendering_channel_type": "emissive_lit",
             "shaders_params": [
               {
-                "datacloud_name": "mage.rendering.white_color",
+                "datacloud_name": "mage.rendering.red_color",
                 "param_name": "color"
               }
             ]
