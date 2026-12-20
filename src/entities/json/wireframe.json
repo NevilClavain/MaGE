@@ -7,12 +7,35 @@
           {
             "rendering_channel_type": "diffuse",
 
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              },
+              {
+                "operation": "SETFILLMODE",
+                "argument": "line"
+              }
+            ],
+
             "vshader": "scene_flatcolor_vs",
             "pshader": "scene_flatcolor_ps"
           },
 
           {
             "rendering_channel_type": "ambient_lit",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              },
+              {
+                "operation": "SETFILLMODE",
+                "argument": "line"
+              }
+            ],
+
 
             "vshader": "scene_flatcolor_vs",
             "pshader": "scene_flatcolor_ps"
@@ -21,6 +44,18 @@
           {
             "rendering_channel_type": "emissive_lit",
 
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              },
+              {
+                "operation": "SETFILLMODE",
+                "argument": "line"
+              }
+            ],
+
+
             "vshader": "scene_flatcolor_vs",
             "pshader": "scene_flatcolor_ps"
           },
@@ -28,12 +63,36 @@
           {
             "rendering_channel_type": "directional_lit",
 
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              },
+              {
+                "operation": "SETFILLMODE",
+                "argument": "line"
+              }
+            ],
+
+
             "vshader": "scene_lit_vs",
             "pshader": "scene_lit_ps"
           },
 
           {
             "rendering_channel_type": "zdepth",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              },
+              {
+                "operation": "SETFILLMODE",
+                "argument": "line"
+              }
+            ],
+
 
             "vshader": "scene_zdepth_vs",
             "pshader": "scene_zdepth_ps"
