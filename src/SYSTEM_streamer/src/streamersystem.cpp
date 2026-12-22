@@ -1711,6 +1711,11 @@ void StreamerSystem::register_to_queues(const json::Channels& p_channels, mage::
         }
     }
 
+    if (p_entity->getId() == "lines_wireframesquare_Entity")
+    {
+        _asm nop
+    }
+
     const auto rendering_proxies{ renderingHelper->registerToQueues(m_entitygraph, p_entity, channelsRendering) };
 
     m_rendering_proxies[p_entity->getId()] = rendering_proxies;

@@ -44,6 +44,8 @@
 #include "sysengine.h"
 #include "resourcesystem.h"
 
+#include "linemeshe.h"
+
 #include "system.h"
 #include "matrix.h"
 #include "tvector.h"
@@ -1204,6 +1206,22 @@ namespace mage
                         {                                                        
                             p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);                            
                         }
+                    }
+                    else
+                    {
+                        const auto lines_meshes_list{ resources_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, LineMeshe>>() };
+
+                        if (lines_meshes_list.size() > 0)
+                        {
+                            auto& meshe_descr{ lines_meshes_list.at(0)->getPurpose() };
+                            LineMeshe& meshe{ meshe_descr.second };
+
+                            if (LineMeshe::State::RENDERERLOADED == meshe.getState())
+                            {
+                                p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);
+                            }
+                        }
+
                     }
                 }
             }

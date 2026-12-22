@@ -516,7 +516,7 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 		{			
 			auto queueNodes{ p_renderingQueue.getQueueNodes() };
 
-			// search for lineMeshe
+
 			LineMeshe* line_meshe_ref{ nullptr };
 			{
 				const auto lineMeshes{ p_resourceAspect.getComponentsByType<LineMeshe>() };
@@ -536,7 +536,26 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 				}
 			}
 
-			// search for plain triangleMeshe
+			std::pair<std::pair<std::string, std::string>, LineMeshe>* file_line_meshe_ref{ nullptr };
+			{
+				const auto fromFileLineMeshes{ p_resourceAspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, LineMeshe>>() };
+
+				if (fromFileLineMeshes.size() > 0)
+				{
+					file_line_meshe_ref = &fromFileLineMeshes.at(0)->getPurpose();
+				}
+				else
+				{
+					const auto fromFileLineMeshesRef{ p_resourceAspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, LineMeshe>*>() };
+					if (fromFileLineMeshesRef.size() > 0)
+					{
+						file_line_meshe_ref = fromFileLineMeshesRef.at(0)->getPurpose();
+					}
+				}
+			}
+
+
+
 			TriangleMeshe* triangle_meshe_ref{ nullptr };
 			{
 				const auto triangleMeshes{ p_resourceAspect.getComponentsByType<TriangleMeshe>() };
@@ -556,7 +575,7 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 				}
 			}
 
-			// search for triangleMeshe loaded from files
+
 			std::pair<std::pair<std::string, std::string>, TriangleMeshe>* file_triangle_meshe_ref{ nullptr };						
 			{
 				const auto fromFileTriangleMeshes{ p_resourceAspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>() };
@@ -673,6 +692,16 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 						}
 					}
 
+					if(file_line_meshe_ref)
+					{
+						LineMeshe& lm{ file_line_meshe_ref->second };
+						const auto state{ lm.getState() };
+						if (LineMeshe::State::RENDERERLOADED != state)
+						{
+							resources_D3D11ready = false;
+						}
+					}
+
 					if(triangle_meshe_ref)
 					{
 						if (TriangleMeshe::State::RENDERERLOADED != triangle_meshe_ref->getState())
@@ -706,7 +735,7 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 						}
 					}
 
-					if (resources_D3D11ready && rsStates.size() > 0 && (line_meshe_ref || triangle_meshe_ref || file_triangle_meshe_ref))
+					if (resources_D3D11ready && rsStates.size() > 0 && (line_meshe_ref || file_line_meshe_ref || triangle_meshe_ref || file_triangle_meshe_ref))
 					{
 						// ok, can update queue
 
@@ -761,8 +790,6 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 
 								/// common parts
 										
-	
-
 								pushWorldOutputToQueueDrawingControl(p_entity_id, linesQueueDrawingControl);
 																
 								linesQueueDrawingControl.draw_states[p_entity_id] = linesDrawingControl.draw;
@@ -780,7 +807,65 @@ void RenderingQueueSystem::checkEntityInsertion(const std::string& p_entity_id, 
 
 								/// register
 									
-								//renderStatePayloadPtr->lines_dc_list.push_back(linesQueueDrawingControl);
+								if (0 == renderStatePayloadPtr->lines_dc_list.size())
+								{
+									renderStatePayloadPtr->lines_dc_list.push_back(linesQueueDrawingControl);
+								}
+								else
+								{
+									bool found = false;
+									rendering::QueueLinesDrawingControl* matching_qldc;
+									for (auto& qldc : renderStatePayloadPtr->lines_dc_list)
+									{
+										if (qldc == linesQueueDrawingControl) // cf bool QueueLinesDrawingControl::operator==(const QueueLinesDrawingControl& p_other) const -> même meshe id !!
+										{
+											found = true;
+											matching_qldc = &qldc;
+											break;
+										}
+									}
+
+									if (!found)
+									{
+										renderStatePayloadPtr->lines_dc_list.push_back(linesQueueDrawingControl);
+									}
+									else
+									{
+										pushWorldOutputToQueueDrawingControl(p_entity_id, *matching_qldc);
+										matching_qldc->draw_states[p_entity_id] = linesDrawingControl.draw;
+										matching_qldc->projected_z_neg_states[p_entity_id] = linesDrawingControl.projected_z_neg;
+									}
+								}
+							}
+						}
+						else if (file_line_meshe_ref)
+						{
+							for (const auto& ldc : drawingControls)
+							{
+								auto& linesDrawingControl{ ldc->getPurpose() };
+
+								linesDrawingControl.ready = true;
+
+								rendering::QueueLinesDrawingControl linesQueueDrawingControl;
+
+								/// common parts
+
+								pushWorldOutputToQueueDrawingControl(p_entity_id, linesQueueDrawingControl);
+
+								linesQueueDrawingControl.draw_states[p_entity_id] = linesDrawingControl.draw;
+								linesQueueDrawingControl.projected_z_neg_states[p_entity_id] = linesDrawingControl.projected_z_neg;
+
+								connect_shaders_args(linesDrawingControl, linesQueueDrawingControl, vshader, pshader);
+
+								/////////////// HERE manage vector array for shaders
+								linesQueueDrawingControl.vshaders_vector_array = vshader.getVectorArrayArgumentsPtr();
+								linesQueueDrawingControl.pshaders_vector_array = pshader.getVectorArrayArgumentsPtr();
+
+								/// specific part
+
+								linesQueueDrawingControl.meshe_id = file_line_meshe_ref->second.getResourceUID();
+
+								/// register
 
 								if (0 == renderStatePayloadPtr->lines_dc_list.size())
 								{

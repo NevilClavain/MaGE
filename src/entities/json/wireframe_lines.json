@@ -1,0 +1,127 @@
+{
+  "subs": [
+    {
+
+      "channels": {
+        "configs": [
+          {
+            "rendering_channel_type": "diffuse",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              }
+            ],
+
+            "vshader": "scene_flatcolor_vs",
+            "pshader": "scene_flatcolor_ps"
+          },
+
+          {
+            "rendering_channel_type": "ambient_lit",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              }
+            ],
+
+
+            "vshader": "scene_flatcolor_vs",
+            "pshader": "scene_flatcolor_ps"
+          },
+
+          {
+            "rendering_channel_type": "emissive_lit",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              }
+            ],
+
+
+            "vshader": "scene_flatcolor_vs",
+            "pshader": "scene_flatcolor_ps"
+          },
+
+          {
+            "rendering_channel_type": "directional_lit",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              }
+            ],
+
+
+            "vshader": "scene_lit_vs",
+            "pshader": "scene_lit_ps"
+          },
+
+          {
+            "rendering_channel_type": "zdepth",
+
+            "rs_list": [
+              {
+                "operation": "SETCULLING",
+                "argument": "none"
+              }
+            ],
+
+            "vshader": "scene_zdepth_vs",
+            "pshader": "scene_zdepth_ps"
+          }
+        ],
+
+
+        "pixel_shaders_params": [
+
+          {
+            "rendering_channel_type": "diffuse",
+            "shaders_params": [
+              {
+                "datacloud_name": "mage.rendering.red_color",
+                "param_name": "color"
+              }
+            ]
+          },
+
+          {
+            "rendering_channel_type": "ambient_lit",
+            "shaders_params": [
+              {
+                "datacloud_name": "mage.rendering.red_color",
+                "param_name": "color"
+              }
+            ]
+          },
+
+          {
+            "rendering_channel_type": "emissive_lit",
+            "shaders_params": [
+              {
+                "datacloud_name": "mage.rendering.red_color",
+                "param_name": "color"
+              }
+            ]
+          },
+
+          {
+            "rendering_channel_type": "directional_lit",
+            "shaders_params": [
+              {
+                "datacloud_name": "mage.scene.light0.dir",
+                "param_name": "light_dir"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -361,19 +361,7 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						});
 
 						auto& resource_aspect{ entity->makeAspect(core::resourcesAspect::id) };
-						
-						
-						//LineMeshe square;
-						//square.push(Vertex(-0.5, -0.5, 0.0));
-						//square.push(Vertex(0.5, -0.5, 0.0));
-						//square.push(Vertex(0.5, 0.5, 0.0));
-						//square.push(Vertex(-0.5, 0.5, 0.0));
-
-						//square.push({ 0, 1 });
-						//square.push({ 1, 2 });
-						//square.push({ 2, 3 });
-						//square.push({ 3, 0 });
-
+										
 						TriangleMeshe square;
 						square.push(Vertex(-3, -3, 0.0));
 						square.push(Vertex(3, -3, 0.0));
@@ -387,14 +375,11 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						square.push(t2);
 
 						square.computeResourceUID();
-						square.setSourceID("LineMeshe");
+						square.setSourceID("TriangleMeshe");
 
-						resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair("LineMeshe", "wireframesquare"), square));						
-						//resource_aspect.addComponent<LineMeshe>("wireframesquare", square);
-
+						resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair("TriangleMeshe", "wireframesquare"), square));						
 
 
-						//ResourceStateControler::getInstance()->update(resource_aspect.getComponent<LineMeshe>("wireframesquare")->getPurpose(), LineMeshe::State::BLOBLOADED);
 						ResourceStateControler::getInstance()->update(resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe")->getPurpose().second, TriangleMeshe::State::BLOBLOADED);
 						
 
@@ -417,6 +402,73 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 						));
 
 						streamerSystemInstance->registerEntity(entity);
+					}
+
+					{
+						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "lines_wireframesquare_Entity") };
+						const auto entity{ entityNode.data() };
+
+						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
+						std::unordered_set<std::string> str_tags;
+						str_tags.insert("#static");
+						str_tags.insert("#frozen");
+						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
+
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
+						streaming_aspect.addComponent<double>("meshe_size", 10.0);
+						streaming_aspect.addComponent<std::string>("json_file", "wireframe_lines");
+						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
+						{
+							"DiffuseChannelScene_Entity",
+							"AmbientLitChannelScene_Entity",
+							"EmissiveLitChannelScene_Entity",
+							"DirectionalLitChannelScene_Entity",
+							"ZdepthChannelScene_Entity",
+						});
+
+						auto& resource_aspect{ entity->makeAspect(core::resourcesAspect::id) };
+
+
+						LineMeshe square;
+						square.push(Vertex(-3, -3, 0.0));
+						square.push(Vertex(3, -3, 0.0));
+						square.push(Vertex(3, 3, 0.0));
+						square.push(Vertex(-3, 3, 0.0));
+
+						square.push({ 0, 1 });
+						square.push({ 1, 2 });
+						square.push({ 2, 3 });
+						square.push({ 3, 0 });
+
+
+						square.computeResourceUID();
+						square.setSourceID("LineMeshe");
+
+						resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, LineMeshe>>("lines_meshe", std::make_pair(std::make_pair("LineMeshe", "lines_wireframesquare"), square));
+						
+						ResourceStateControler::getInstance()->update(resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, LineMeshe>>("lines_meshe")->getPurpose().second, LineMeshe::State::BLOBLOADED);
+
+
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						(
+							{},
+							[=](const core::ComponentContainer& p_world_aspect,
+								const core::ComponentContainer& p_time_aspect,
+								const transform::WorldPosition&,
+								const std::unordered_map<std::string, std::string>&)
+							{
+
+								maths::Matrix positionmat;
+								positionmat.translation(-75.0, skydomeInnerRadius + groundLevel + 6.0, -40.0);
+
+								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+								wp.local_pos = wp.local_pos * positionmat;
+							}
+						));
+
+						streamerSystemInstance->registerEntity(entity);
+
 					}
 
 					////////////////////
