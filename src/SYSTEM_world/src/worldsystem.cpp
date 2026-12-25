@@ -409,7 +409,7 @@ void WorldSystem::compute_entity(core::Entity* p_entity, const ComponentContaine
 					auto screenposition_components_list{ parent_worldaspect.getComponentsByType<std::pair<mage::rendering::Queue*, core::maths::Real3Vector>>() };
 					if (screenposition_components_list.size())
 					{
-						auto screenposition{ screenposition_components_list.at(0)->getPurpose().second };
+						const auto screenposition{ screenposition_components_list.at(0)->getPurpose().second };
 
 						auto updated_local_pos{ entity_worldposition.local_pos };
 
