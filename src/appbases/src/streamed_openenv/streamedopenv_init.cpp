@@ -332,8 +332,44 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 							}
 						));
 
+						core::Entitygraph::Node& bufferRenderingQueueNode{ m_entitygraph.node("DiffuseChannelScene_Entity") };
+						const auto bufferRenderingQueueEntity{ bufferRenderingQueueNode.data() };
+						const auto& renderingAspect{ bufferRenderingQueueEntity->aspectAccess(core::renderingAspect::id) };
+
+						const auto bufferRenderingQueue = &renderingAspect.getComponent<rendering::Queue>("renderingQueue")->getPurpose();
+
+
+
+						world_aspect.addComponent<std::pair<mage::rendering::Queue*, core::maths::Real3Vector>>("projected_position", std::make_pair(bufferRenderingQueue, core::maths::Real3Vector(0.0, 0.0, 0.0)));
+						world_aspect.addComponent<std::pair<mage::rendering::Queue*, double>>("distance_to_camera", std::make_pair(bufferRenderingQueue, 0));
+
+
+
 						streamerSystemInstance->registerEntity(entity);
 
+					}
+
+
+					{
+
+						RenderState rs_noculling(RenderState::Operation::SETCULLING, "none");
+						RenderState rs_zbuffer(RenderState::Operation::ENABLEZBUFFER, "false");
+						RenderState rs_fill(RenderState::Operation::SETFILLMODE, "solid");
+						RenderState rs_texturepointsampling(RenderState::Operation::SETTEXTUREFILTERTYPE, "point");
+
+
+						const std::vector<rendering::RenderState> collimator_sprite_rs_list = { rs_noculling, rs_zbuffer, rs_fill, rs_texturepointsampling };
+
+						
+						const auto sprite_collimator{ helpers::plug2DSpriteFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_sprite", 
+																									0.025, 0.025,
+																									"sprite_vs", "sprite_ps", 
+																									"target.bmp", 
+																									collimator_sprite_rs_list, 
+																									1000,
+																									"sphere2_Entity")};
+
+										
 					}
 
 					// lines quad
@@ -489,6 +525,7 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 			}
 		}
 	};
+
 	d3d11System->registerSubscriber(d3d11_cb);
 }
 

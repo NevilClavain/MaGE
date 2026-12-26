@@ -234,24 +234,26 @@ void ModuleImpl::onEndKeyPress(long p_key)
 
 	else if (VK_F9 == p_key)
 	{
-		helpers::logEntitygraph(m_entitygraph);
+		//helpers::logEntitygraph(m_entitygraph);
 		helpers::logEntitygraph(m_entitygraph, mage::helpers::EntitygraphDumpMode::ENTITYGRAPH_DUMP_MODE_ENTITY_ID_AND_QUEUES);
 		
 		auto renderingQueueSystem{ SystemEngine::getInstance()->getSystem(renderingQueueSystemSlot) };
 		auto renderingQueueSystemInstance{ dynamic_cast<mage::RenderingQueueSystem*>(renderingQueueSystem) };
 
+		renderingQueueSystemInstance->requestRenderingqueueLogging("screenRendering_Filter_DirectForward_Queue_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("DiffuseChannelScene_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("AmbientLitChannelScene_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("EmissiveLitChannelScene_Entity");
 		//renderingQueueSystemInstance->requestRenderingqueueLogging("ShadowsChannelScene_Entity");
 		
 		
-
+		/*
 		auto streamerSystem{ SystemEngine::getInstance()->getSystem(streamerSystemSlot) };
 		auto streamerSystemInstance{ dynamic_cast<mage::StreamerSystem*>(streamerSystem) };
 
 		streamerSystemInstance->dumpXTreeEntities();
 		streamerSystemInstance->dumpXTree();
+		*/
 
 		::MessageBox(0, "Log dump done", "Mage", MB_OK | MB_ICONINFORMATION);
 	}

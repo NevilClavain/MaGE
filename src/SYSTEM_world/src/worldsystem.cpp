@@ -437,6 +437,46 @@ void WorldSystem::compute_entity(core::Entity* p_entity, const ComponentContaine
 					}
 				}
 				break;
+
+				case transform::WorldPosition::TransformationComposition::TRANSFORMATION_ENTITY_PROJECTEDPOS:
+				{
+					const std::string projected_pos_entity_id{ p_world_components.getComponent<std::string>("projected_pos_entity_id")->getPurpose() };
+					const Entity* projected_pos_entity{ m_entitygraph.node(projected_pos_entity_id).data()};
+
+					const auto& ref_entity_worldaspect{ projected_pos_entity->aspectAccess(worldAspect::id) };
+
+					auto screenposition_components_list{ ref_entity_worldaspect.getComponentsByType<std::pair<mage::rendering::Queue*, core::maths::Real3Vector>>() };
+
+					if (screenposition_components_list.size())
+					{
+						const auto screenposition{ screenposition_components_list.at(0)->getPurpose().second };
+
+						auto updated_local_pos{ entity_worldposition.local_pos };
+
+						updated_local_pos(3, 0) += screenposition[0];
+						updated_local_pos(3, 1) += screenposition[1];
+
+						entity_worldposition.wp_projected_z_neg = (screenposition[2] < 0);
+						*entity_worldposition.global_pos = updated_local_pos;
+						entity_worldposition.globalpos_is_valid = true;
+
+						if (p_entity->hasAspect(core::renderingAspect::id))
+						{
+							const auto& entity_renderingaspect{ p_entity->aspectAccess(core::renderingAspect::id) };
+
+							auto& entity_dc_list{ entity_renderingaspect.getComponentsByType<rendering::DrawingControl>() };
+							if (entity_dc_list.size() > 0)
+							{
+								*entity_dc_list.at(0)->getPurpose().projected_z_neg = (screenposition[2] < 0);
+							}
+						}
+					}
+					else
+					{
+						_EXCEPTION("TRANSFORMATION_ENTITY_PROJECTEDPOS mode require 2D projected pos from ref entity")
+					}
+				}
+				break;
 			}
 		}
 	}
@@ -472,8 +512,55 @@ void WorldSystem::compute_entity(core::Entity* p_entity, const ComponentContaine
 
 		///////////////////////
 
-		*entity_worldposition.global_pos = entity_worldposition.local_pos;
-		entity_worldposition.globalpos_is_valid = true;
+		switch (entity_worldposition.composition_operation)
+		{
+			case transform::WorldPosition::TransformationComposition::TRANSFORMATION_ENTITY_PROJECTEDPOS:
+			{
+				const std::string projected_pos_entity_id{ p_world_components.getComponent<std::string>("projected_pos_entity_id")->getPurpose() };
+				const Entity* projected_pos_entity{ m_entitygraph.node(projected_pos_entity_id).data() };
+
+				const auto& ref_entity_worldaspect{ projected_pos_entity->aspectAccess(worldAspect::id) };
+
+				auto screenposition_components_list{ ref_entity_worldaspect.getComponentsByType<std::pair<mage::rendering::Queue*, core::maths::Real3Vector>>() };
+
+				if (screenposition_components_list.size())
+				{
+					const auto screenposition{ screenposition_components_list.at(0)->getPurpose().second };
+
+					auto updated_local_pos{ entity_worldposition.local_pos };
+
+					updated_local_pos(3, 0) += screenposition[0];
+					updated_local_pos(3, 1) += screenposition[1];
+
+					entity_worldposition.wp_projected_z_neg = (screenposition[2] < 0);
+					*entity_worldposition.global_pos = updated_local_pos;
+					entity_worldposition.globalpos_is_valid = true;
+
+					if (p_entity->hasAspect(core::renderingAspect::id))
+					{
+						const auto& entity_renderingaspect{ p_entity->aspectAccess(core::renderingAspect::id) };
+
+						auto& entity_dc_list{ entity_renderingaspect.getComponentsByType<rendering::DrawingControl>() };
+						if (entity_dc_list.size() > 0)
+						{
+							*entity_dc_list.at(0)->getPurpose().projected_z_neg = (screenposition[2] < 0);
+						}
+					}
+				}
+				else
+				{
+					_EXCEPTION("TRANSFORMATION_ENTITY_PROJECTEDPOS mode require 2D projected pos from ref entity")
+				}
+			}
+			break;
+
+			default:
+				*entity_worldposition.global_pos = entity_worldposition.local_pos;
+				entity_worldposition.globalpos_is_valid = true;
+				break;
+
+
+		}
 	}
 
 }
