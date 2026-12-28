@@ -372,6 +372,11 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 
 						helpers::plugTextFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_text", { "sphere2", "CourierNew.10.spritefont", { 0, 200, 0, 255 } }, 
 																	"sphere2_Entity", 0.0, 0.02);
+
+
+						helpers::plugTextFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_distance_text", { "xxx", "CourierNew.10.spritefont", { 0, 200, 0, 255 } },
+																	"sphere2_Entity", 0.015, 0.0);
+
 										
 					}
 
