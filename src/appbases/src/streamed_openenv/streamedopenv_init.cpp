@@ -369,6 +369,9 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 																									1000,
 																									"sphere2_Entity")};
 
+
+						helpers::plugTextFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_text", { "sphere2", "CourierNew.10.spritefont", { 0, 200, 0, 255 } }, 
+																	"sphere2_Entity", 0.0, 0.02);
 										
 					}
 
@@ -514,9 +517,6 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 
 					streamerSystemInstance->buildScenegraphPart(openEnvSceneFileContent.getData(), "app_Entity", m_perpective_projection);
 
-
-
-					
 
 					auto renderingQueueSystemInstance{ dynamic_cast<mage::RenderingQueueSystem*>(SystemEngine::getInstance()->getSystem(Base::renderingQueueSystemSlot)) };
 					renderingQueueSystemInstance->setViewGroupMainView("openenv_main_graph", "camera_Entity");

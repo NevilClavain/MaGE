@@ -994,8 +994,6 @@ namespace mage
 			world_aspect.addComponent<transform::WorldPosition>("position", wp);
 			world_aspect.addComponent<std::string>("projected_pos_entity_id", p_projected_pos_entity_id);
 
-
-
 			world_aspect.addComponent<double>("x_pos", p_local_xpos);
 			world_aspect.addComponent<double>("y_pos", p_local_ypos);
 
@@ -1086,6 +1084,65 @@ namespace mage
 
 			return textEntity;
 		}
+
+
+		core::Entity* plugTextFromEntityProjectedPos(mage::core::Entitygraph& p_entitygraph,
+			const std::string& p_parentid,
+			const std::string& p_textEntityid,
+			const mage::rendering::Queue::Text& p_queue_text,
+			const std::string& p_projected_pos_entity_id,
+			float p_local_xpos,
+			float p_local_ypos)
+		{
+			auto& parentNode{ p_entitygraph.node(p_parentid) };
+
+			auto& textNode{ p_entitygraph.add(parentNode, p_textEntityid) };
+			const auto textEntity{ textNode.data() };
+
+			auto& rendering_aspect{ textEntity->makeAspect(core::renderingAspect::id) };
+
+			rendering_aspect.addComponent<mage::rendering::Queue::Text>("queue_text", p_queue_text);
+
+			auto& world_aspect{ textEntity->makeAspect(core::worldAspect::id) };
+			transform::WorldPosition wp;
+			wp.composition_operation = mage::transform::WorldPosition::TransformationComposition::TRANSFORMATION_ENTITY_PROJECTEDPOS;;
+			world_aspect.addComponent<transform::WorldPosition>("position", wp);
+
+			world_aspect.addComponent<double>("x_pos", p_local_xpos);
+			world_aspect.addComponent<double>("y_pos", p_local_ypos);
+			world_aspect.addComponent<std::string>("projected_pos_entity_id", p_projected_pos_entity_id);
+
+			world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+			(
+				{},
+				[](const core::ComponentContainer& p_world_aspect,
+					const core::ComponentContainer& p_time_aspect,
+					const transform::WorldPosition&,
+					const std::unordered_map<std::string, std::string>&)
+				{
+					const auto& x_pos{ p_world_aspect.getComponent<double>("x_pos")->getPurpose() };
+					const auto& y_pos{ p_world_aspect.getComponent<double>("y_pos")->getPurpose() };
+
+					core::maths::Matrix positionmat;
+					positionmat.translation(x_pos, y_pos, 0);
+
+					transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+					wp.local_pos = wp.local_pos * positionmat;
+				}
+			));
+
+			// time aspect
+			textEntity->makeAspect(core::timeAspect::id);
+
+			///////////////////////////////////////////////
+			auto& tag_aspect{ textEntity->makeAspect(core::tagsAspect::id) };
+			tag_aspect.addComponent<core::tagsAspect::GraphDomain>("domain", core::tagsAspect::GraphDomain::HUD);
+
+			return textEntity;
+
+		}
+
+
 
 		double& getXPos(mage::core::Entitygraph& p_entitygraph, const std::string& p_spriteEntityid)
 		{

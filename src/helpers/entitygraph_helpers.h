@@ -161,6 +161,13 @@ namespace mage
 			float p_xpos = 0,
 			float p_ypos = 0);
 
+		core::Entity* plugTextFromEntityProjectedPos(mage::core::Entitygraph& p_entitygraph,
+			const std::string& p_parentid,
+			const std::string& p_textEntityid,
+			const mage::rendering::Queue::Text& p_queue_text,
+			const std::string& p_projected_pos_entity_id,
+			float p_local_xpos = 0,
+			float p_local_ypos = 0);
 
 		double& getXPos(mage::core::Entitygraph& p_entitygraph, const std::string& p_spriteEntityid);
 		double& getYPos(mage::core::Entitygraph& p_entitygraph, const std::string& p_spriteEntityid);
