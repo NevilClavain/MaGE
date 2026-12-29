@@ -136,6 +136,22 @@ namespace mage
 			float p_rot_radians = 0
 		);
 
+		core::Entity* plug2DSpriteFromEntityProjectedPos(mage::core::Entitygraph& p_entitygraph,
+			const std::string& p_parentid,
+			const std::string& p_spriteEntityid,
+			const double p_spriteWidth,
+			const double p_spriteHeight,
+			const std::string& p_vshader,
+			const std::string& p_pshader,
+			const std::string& p_texture,
+			const std::vector<rendering::RenderState>& p_renderstates_list,
+			int p_rendering_order,
+			const std::string& p_projected_pos_entity_id,
+			float p_local_xpos = 0,
+			float p_local_ypos = 0
+		);
+
+
 
 		core::Entity* plugTextWithPosition(mage::core::Entitygraph& p_entitygraph,
 			const std::string& p_parentid,
@@ -145,6 +161,13 @@ namespace mage
 			float p_xpos = 0,
 			float p_ypos = 0);
 
+		core::Entity* plugTextFromEntityProjectedPos(mage::core::Entitygraph& p_entitygraph,
+			const std::string& p_parentid,
+			const std::string& p_textEntityid,
+			const mage::rendering::Queue::Text& p_queue_text,
+			const std::string& p_projected_pos_entity_id,
+			float p_local_xpos = 0,
+			float p_local_ypos = 0);
 
 		double& getXPos(mage::core::Entitygraph& p_entitygraph, const std::string& p_spriteEntityid);
 		double& getYPos(mage::core::Entitygraph& p_entitygraph, const std::string& p_spriteEntityid);

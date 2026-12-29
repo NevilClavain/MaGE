@@ -81,6 +81,12 @@ namespace mage
 		struct animationsAspect
 		{
 			static constexpr int id{ 0x0006 };
-		};		
+		};
+
+		struct streamingAspect
+		{
+			static constexpr int id{ 0x0007 };
+		};
+
 	}
 }

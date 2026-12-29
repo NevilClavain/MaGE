@@ -42,6 +42,7 @@
 #include "renderingqueuesystem.h"
 #include "streamersystem.h"
 
+#include "resourcestatecontroler.h"
 
 #include "sysengine.h"
 #include "filesystem.h"
@@ -53,6 +54,7 @@
 #include "animatorfunc.h"
 
 #include "trianglemeshe.h"
+#include "linemeshe.h"
 #include "renderstate.h"
 
 #include "animationbone.h"
@@ -139,6 +141,10 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 
 					dataCloud->registerData<maths::Real4Vector>("mage.rendering.white_color");
 					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.white_color", maths::Real4Vector(1.0, 1.0, 1.0, 1));
+
+					dataCloud->registerData<maths::Real4Vector>("mage.rendering.red_color");
+					dataCloud->updateDataValue<maths::Real4Vector>("mage.rendering.red_color", maths::Real4Vector(1.0, 0.0, 0.0, 1));
+
 
 
 					dataCloud->registerData<maths::Real4Vector>("mage.scene.light0.dir");
@@ -278,14 +284,244 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 				
 					streamerSystemInstance->buildRendergraphPart(bp, "screenRendering_Filter_DirectForward_Quad_Entity", w_width, w_height, characteristics_v_width, characteristics_v_height);
 
+					///////HERE/////////
+
+
+					// 2nd sphere entity
+					{
+
+						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "sphere2_Entity") };
+						const auto entity{ entityNode.data() };
+
+						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
+						std::unordered_set<std::string> str_tags;
+						str_tags.insert("#static");
+						str_tags.insert("#frozen");						
+						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
+
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
+						streaming_aspect.addComponent<double>("meshe_size", 10.0);
+						streaming_aspect.addComponent<std::string>("json_file", "sphere");
+						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
+						{ 
+							"DiffuseChannelScene_Entity",
+							"AmbientLitChannelScene_Entity",
+							"EmissiveLitChannelScene_Entity",
+							"DirectionalLitChannelScene_Entity",
+							"ZdepthChannelScene_Entity",
+							"ShadowMapChannelScene_Entity",
+							"ShadowsChannelScene_Entity"
+						});
+
+						
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						(
+							{},
+							[=](const core::ComponentContainer& p_world_aspect,
+								const core::ComponentContainer& p_time_aspect,
+								const transform::WorldPosition&,
+								const std::unordered_map<std::string, std::string>&)
+							{
+
+								maths::Matrix positionmat;
+								positionmat.translation(-260.0, skydomeInnerRadius + groundLevel + 20.0, -40.0);
+
+								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+								wp.local_pos = wp.local_pos * positionmat;
+							}
+						));
+
+						core::Entitygraph::Node& bufferRenderingQueueNode{ m_entitygraph.node("DiffuseChannelScene_Entity") };
+						const auto bufferRenderingQueueEntity{ bufferRenderingQueueNode.data() };
+						const auto& renderingAspect{ bufferRenderingQueueEntity->aspectAccess(core::renderingAspect::id) };
+
+						const auto bufferRenderingQueue = &renderingAspect.getComponent<rendering::Queue>("renderingQueue")->getPurpose();
+
+
+
+						world_aspect.addComponent<std::pair<mage::rendering::Queue*, core::maths::Real3Vector>>("projected_position", std::make_pair(bufferRenderingQueue, core::maths::Real3Vector(0.0, 0.0, 0.0)));
+						world_aspect.addComponent<std::pair<mage::rendering::Queue*, double>>("distance_to_camera", std::make_pair(bufferRenderingQueue, 0));
+
+
+
+						streamerSystemInstance->registerEntity(entity);
+
+					}
+
+
+					{
+
+						RenderState rs_noculling(RenderState::Operation::SETCULLING, "none");
+						RenderState rs_zbuffer(RenderState::Operation::ENABLEZBUFFER, "false");
+						RenderState rs_fill(RenderState::Operation::SETFILLMODE, "solid");
+						RenderState rs_texturepointsampling(RenderState::Operation::SETTEXTUREFILTERTYPE, "point");
+
+
+						const std::vector<rendering::RenderState> collimator_sprite_rs_list = { rs_noculling, rs_zbuffer, rs_fill, rs_texturepointsampling };
+
+						
+						const auto sprite_collimator{ helpers::plug2DSpriteFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_sprite", 
+																									0.025, 0.025,
+																									"sprite_vs", "sprite_ps", 
+																									"target.bmp", 
+																									collimator_sprite_rs_list, 
+																									1000,
+																									"sphere2_Entity")};
+
+
+						helpers::plugTextFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_text", { "sphere2", "CourierNew.10.spritefont", { 0, 200, 0, 255 } }, 
+																	"sphere2_Entity", 0.0, 0.02);
+
+
+						helpers::plugTextFromEntityProjectedPos(m_entitygraph, "screenRendering_Filter_DirectForward_Queue_Entity", "collimator_distance_text", { "xxx", "CourierNew.10.spritefont", { 0, 200, 0, 255 } },
+																	"sphere2_Entity", 0.015, 0.0);
+
+										
+					}
+
+					// lines quad
+					{
+						
+						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "wireframesquare_Entity") };
+						const auto entity{ entityNode.data() };
+
+						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
+						std::unordered_set<std::string> str_tags;
+						str_tags.insert("#static");
+						str_tags.insert("#frozen");
+						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
+
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
+						streaming_aspect.addComponent<double>("meshe_size", 10.0);
+						streaming_aspect.addComponent<std::string>("json_file", "wireframe");
+						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
+						{
+							"DiffuseChannelScene_Entity",
+							"AmbientLitChannelScene_Entity",
+							"EmissiveLitChannelScene_Entity",
+							"DirectionalLitChannelScene_Entity",
+							"ZdepthChannelScene_Entity",
+						});
+
+						auto& resource_aspect{ entity->makeAspect(core::resourcesAspect::id) };
+										
+						TriangleMeshe square;
+						square.push(Vertex(-3, -3, 0.0));
+						square.push(Vertex(3, -3, 0.0));
+						square.push(Vertex(3, 3, 0.0));
+						square.push(Vertex(-3, 3, 0.0));
+
+						TrianglePrimitive<unsigned int> t1{ 0, 1, 2 };
+						TrianglePrimitive<unsigned int> t2{ 0, 2, 3 };
+
+						square.push(t1);
+						square.push(t2);
+
+						square.computeResourceUID();
+						square.setSourceID("TriangleMeshe");
+
+						resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe", std::make_pair(std::make_pair("TriangleMeshe", "wireframesquare"), square));						
+
+
+						ResourceStateControler::getInstance()->update(resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe")->getPurpose().second, TriangleMeshe::State::BLOBLOADED);
+						
+
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						(
+							{},
+							[=](const core::ComponentContainer& p_world_aspect,
+								const core::ComponentContainer& p_time_aspect,
+								const transform::WorldPosition&,
+								const std::unordered_map<std::string, std::string>&)
+							{
+
+								maths::Matrix positionmat;
+								positionmat.translation(-60.0, skydomeInnerRadius + groundLevel + 6.0, -40.0);
+
+								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+								wp.local_pos = wp.local_pos * positionmat;
+							}
+						));
+
+						streamerSystemInstance->registerEntity(entity);
+					}
+
+					{
+						auto& entityNode{ m_entitygraph.add(m_entitygraph.node("app_Entity"), "lines_wireframesquare_Entity") };
+						const auto entity{ entityNode.data() };
+
+						auto& tags_aspect{ entity->makeAspect(core::tagsAspect::id) };
+						std::unordered_set<std::string> str_tags;
+						str_tags.insert("#static");
+						str_tags.insert("#frozen");
+						tags_aspect.addComponent<std::unordered_set<std::string>>("tags", str_tags);
+
+						auto& streaming_aspect{ entity->makeAspect(core::streamingAspect::id) };
+						streaming_aspect.addComponent<double>("meshe_size", 10.0);
+						streaming_aspect.addComponent<std::string>("json_file", "wireframe_lines");
+						streaming_aspect.addComponent<std::vector<std::string>>("rendergraph_parts", std::vector<std::string>
+						{
+							"DiffuseChannelScene_Entity",
+							"AmbientLitChannelScene_Entity",
+							"EmissiveLitChannelScene_Entity",
+							"DirectionalLitChannelScene_Entity",
+							"ZdepthChannelScene_Entity",
+						});
+
+						auto& resource_aspect{ entity->makeAspect(core::resourcesAspect::id) };
+
+
+						LineMeshe square;
+						square.push(Vertex(-3, -3, 0.0));
+						square.push(Vertex(3, -3, 0.0));
+						square.push(Vertex(3, 3, 0.0));
+						square.push(Vertex(-3, 3, 0.0));
+
+						square.push({ 0, 1 });
+						square.push({ 1, 2 });
+						square.push({ 2, 3 });
+						square.push({ 3, 0 });
+
+
+						square.computeResourceUID();
+						square.setSourceID("LineMeshe");
+
+						resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, LineMeshe>>("lines_meshe", std::make_pair(std::make_pair("LineMeshe", "lines_wireframesquare"), square));
+						
+						ResourceStateControler::getInstance()->update(resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, LineMeshe>>("lines_meshe")->getPurpose().second, LineMeshe::State::BLOBLOADED);
+
+
+						auto& world_aspect{ entity->makeAspect(core::worldAspect::id) };
+						world_aspect.addComponent<transform::Animator>("animator_positioning", transform::Animator
+						(
+							{},
+							[=](const core::ComponentContainer& p_world_aspect,
+								const core::ComponentContainer& p_time_aspect,
+								const transform::WorldPosition&,
+								const std::unordered_map<std::string, std::string>&)
+							{
+
+								maths::Matrix positionmat;
+								positionmat.translation(-75.0, skydomeInnerRadius + groundLevel + 6.0, -40.0);
+
+								transform::WorldPosition& wp{ p_world_aspect.getComponent<transform::WorldPosition>("position")->getPurpose() };
+								wp.local_pos = wp.local_pos * positionmat;
+							}
+						));
+
+						streamerSystemInstance->registerEntity(entity);
+
+					}
+
+					////////////////////
+
 					mage::core::FileContent<char> openEnvSceneFileContent("./module_streamed_anims_config/open_env_scene.json");
 					openEnvSceneFileContent.load();
 
 					streamerSystemInstance->buildScenegraphPart(openEnvSceneFileContent.getData(), "app_Entity", m_perpective_projection);
 
-
-
-					
 
 					auto renderingQueueSystemInstance{ dynamic_cast<mage::RenderingQueueSystem*>(SystemEngine::getInstance()->getSystem(Base::renderingQueueSystemSlot)) };
 					renderingQueueSystemInstance->setViewGroupMainView("openenv_main_graph", "camera_Entity");
@@ -294,6 +530,7 @@ void StreamedOpenEnv::d3d11_system_events_openenv()
 			}
 		}
 	};
+
 	d3d11System->registerSubscriber(d3d11_cb);
 }
 

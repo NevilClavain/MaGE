@@ -51,7 +51,8 @@ namespace mage
             {
                 TRANSFORMATION_RELATIVE_FROM_PARENT,
                 TRANSFORMATION_ABSOLUTE,
-                TRANSFORMATION_PARENT_PROJECTEDPOS 
+                TRANSFORMATION_PARENT_PROJECTEDPOS,
+                TRANSFORMATION_ENTITY_PROJECTEDPOS
             };
 
             //////////

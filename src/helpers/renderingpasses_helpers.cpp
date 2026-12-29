@@ -31,6 +31,7 @@
 #include "aspects.h"
 
 #include "trianglemeshe.h"
+#include "linemeshe.h"
 
 using namespace mage::core;
 using namespace mage::helpers;
@@ -84,9 +85,25 @@ std::unordered_map<std::string, Entity*> RenderingChannels::registerToQueues(mag
 		
 		///// link triangle meshe to related entity in scenegraph side 
 		const auto& base_entity_resource_aspect{ p_entity->aspectAccess(core::resourcesAspect::id) };
-		auto* meshe_ref{ &base_entity_resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe")->getPurpose() };
 
-		proxy_entity_resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>*>("meshe_ref", meshe_ref);
+		
+		//auto* meshe_ref{ &base_entity_resource_aspect.getComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>("meshe")->getPurpose() };
+		//proxy_entity_resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>*>("meshe_ref", meshe_ref);
+		
+		const auto triangles_meshe_refs_list { base_entity_resource_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>() };
+		if (triangles_meshe_refs_list.size())
+		{
+			std::pair<std::pair<std::string, std::string>, TriangleMeshe>* meshe_ref{ &triangles_meshe_refs_list.at(0)->getPurpose()};
+			proxy_entity_resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, TriangleMeshe>*>("meshe_ref", meshe_ref);
+		}
+		
+		const auto lines_meshe_refs_list{ base_entity_resource_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, LineMeshe>>() };
+		if (lines_meshe_refs_list.size())
+		{
+			std::pair<std::pair<std::string, std::string>, LineMeshe>* meshe_ref{ &lines_meshe_refs_list.at(0)->getPurpose() };
+			proxy_entity_resource_aspect.addComponent<std::pair<std::pair<std::string, std::string>, LineMeshe>*>("meshe_ref", meshe_ref);
+		}
+		
 
 		auto& proxy_entity_world_aspect{ proxy_entity->makeAspect(core::worldAspect::id) };
 		

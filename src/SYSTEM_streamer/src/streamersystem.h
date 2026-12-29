@@ -44,6 +44,8 @@
 #include "sysengine.h"
 #include "resourcesystem.h"
 
+#include "linemeshe.h"
+
 #include "system.h"
 #include "matrix.h"
 #include "tvector.h"
@@ -971,17 +973,7 @@ namespace mage
 
         void buildScenegraphPart(const std::string& p_jsonsource, const std::string& p_parentEntityId, const mage::core::maths::Matrix p_perspective_projection);
 
-
-        void buildScenegraphEntity(const std::string& p_jsonsource, 
-                                    const std::vector<std::string>& p_rendergraph_parts, 
-                                    const json::Animator& p_animator, 
-                                    const std::vector<std::string>& p_tags, 
-                                    double p_meshe_size,
-                                    const std::string& p_parentEntityId,
-                                    const mage::core::maths::Matrix p_perspective_projection,                                     
-                                    const std::unordered_map<std::string, std::string> p_file_args, 
-                                    const std::vector<json::Real3Vector>& p_file_realvector3_args,
-                                    const std::unordered_map<std::string, std::unique_ptr<IValueGenerator>>& p_generators);
+		void registerEntity(core::Entity* p_entity);
 
 
         void buildViewgroup(const std::string& p_jsonsource, int p_renderingQueueSystemSlot, int p_resourceSystemSlot);
@@ -1051,6 +1043,18 @@ namespace mage
                                     const std::string& p_current_parent, 
                                     const std::string& p_entity_name,
                                     int p_target_stage);
+
+        void build_scenegraph_entity(const std::string& p_jsonsource,
+            const std::vector<std::string>& p_rendergraph_parts,
+            const json::Animator& p_animator,
+            const std::vector<std::string>& p_tags,
+            double p_meshe_size,
+            const std::string& p_parentEntityId,
+            const mage::core::maths::Matrix p_perspective_projection,
+            const std::unordered_map<std::string, std::string> p_file_args,
+            const std::vector<json::Real3Vector>& p_file_realvector3_args,
+            const std::unordered_map<std::string, std::unique_ptr<IValueGenerator>>& p_generators);
+
 
 
         bool                                                                                    m_enabled{ false };
@@ -1167,6 +1171,7 @@ namespace mage
         for (auto& xe : p_xtree_entities)
         {
             core::Entity* entity{ xe.second.entity };
+
             const auto& world_aspect{ entity->aspectAccess(worldAspect::id) };
 
             const auto& entity_worldposition_list{ world_aspect.getComponentsByType<transform::WorldPosition>() };
@@ -1187,6 +1192,8 @@ namespace mage
                 }
                 else if (entity->hasAspect(resourcesAspect::id))
                 {
+                    const double meshe_size{ m_objects_sizes.at(entity->getId()) };
+
                     const auto& resources_aspect{ entity->aspectAccess(resourcesAspect::id) };
 
                     const auto meshes_list{ resources_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, TriangleMeshe>>() };
@@ -1196,11 +1203,25 @@ namespace mage
                         TriangleMeshe& meshe{ meshe_descr.second };
 
                         if (TriangleMeshe::State::RENDERERLOADED == meshe.getState())
-                        {
-                            //const double meshe_size{ meshe.getSize() }; /// ICI !!!
-                            const double meshe_size{ m_objects_sizes.at(entity->getId()) };
+                        {                                                        
                             p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);                            
                         }
+                    }
+                    else
+                    {
+                        const auto lines_meshes_list{ resources_aspect.getComponentsByType<std::pair<std::pair<std::string, std::string>, LineMeshe>>() };
+
+                        if (lines_meshes_list.size() > 0)
+                        {
+                            auto& meshe_descr{ lines_meshes_list.at(0)->getPurpose() };
+                            LineMeshe& meshe{ meshe_descr.second };
+
+                            if (LineMeshe::State::RENDERERLOADED == meshe.getState())
+                            {
+                                p_place_obj_on_leaf_func(p_xtree_root, meshe_size, global_pos, entity, xe.second);
+                            }
+                        }
+
                     }
                 }
             }

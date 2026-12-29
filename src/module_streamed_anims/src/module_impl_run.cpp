@@ -84,4 +84,22 @@ void ModuleImpl::run(void)
 		streamerSystemInstance->updateLightDirection(mage::core::maths::Real3Vector(light_cartesian[0], light_cartesian[1], light_cartesian[2]));
 	}
 
+
+	{
+		const auto sphere2Entity{ m_entitygraph.node("sphere2_Entity").data() };
+		const auto& world_aspect{ sphere2Entity->aspectAccess(core::worldAspect::id) };
+
+		const std::pair<mage::rendering::Queue*, double> distance_to_cam_pair{ world_aspect.getComponent<std::pair<mage::rendering::Queue*, double>>("distance_to_camera")->getPurpose() };
+
+		const double distance{ distance_to_cam_pair.second };
+
+		const auto collimator_distance_text_node{ m_entitygraph.node("collimator_distance_text") };
+		const auto collimator_distance_text_entity{ collimator_distance_text_node.data() };
+		const auto& rendering_aspect{ collimator_distance_text_entity->aspectAccess(core::renderingAspect::id) };
+
+		auto& queue_text{ rendering_aspect.getComponent<mage::rendering::Queue::Text>("queue_text")->getPurpose() };
+
+		queue_text.text = std::to_string(distance);
+	}
+
 }
