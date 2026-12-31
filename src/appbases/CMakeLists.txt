@@ -59,15 +59,13 @@ include_directories(${jsonstruct_include_dir})
 
 
 file(GLOB_RECURSE BASE "${CMAKE_SOURCE_DIR}/appbases/src/base/*.*")
-file(GLOB_RECURSE OPENENV "${CMAKE_SOURCE_DIR}/appbases/src/openenv/*.*")
 file(GLOB_RECURSE STREAMED_OPENENV "${CMAKE_SOURCE_DIR}/appbases/src/streamed_openenv/*.*")
 
 source_group("base" FILES ${BASE})
-source_group("openenv" FILES ${OPENENV})
 source_group("streamed_openenv" FILES ${STREAMED_OPENENV})
 
 add_definitions( -D_FROMCMAKE )
 
-add_library(appbases ${BASE} ${OPENENV} ${STREAMED_OPENENV})
+add_library(appbases ${BASE} ${STREAMED_OPENENV})
 
 
