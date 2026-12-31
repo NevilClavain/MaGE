@@ -71,7 +71,6 @@
 
 #include "entitygraph_helpers.h"
 #include "renderingpasses_helpers.h"
-#include "shadows_helpers.h"
 
 #include "maths_helpers.h"
 

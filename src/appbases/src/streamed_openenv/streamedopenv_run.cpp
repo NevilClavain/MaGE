@@ -27,7 +27,6 @@
 #include <string>
 
 #include "maths_helpers.h"
-#include "shadows_helpers.h"
 
 #include "aspects.h"
 #include "datacloud.h"
