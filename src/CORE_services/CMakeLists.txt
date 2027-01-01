@@ -1,7 +1,7 @@
 # -*-LIC_BEGIN-*-
 #                                                                          
 # MaGE rendering framework
-# Emmanuel Chaumont Copyright (c) 2023
+# Emmanuel Chaumont Copyright (c) 2013-2027
 #                                                                          
 # This file is part of MaGE.                                          
 #                                                                          

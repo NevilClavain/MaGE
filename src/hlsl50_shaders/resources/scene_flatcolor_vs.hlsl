@@ -2,7 +2,7 @@
 /*
 *
 * MaGE rendering framework
-* Emmanuel Chaumont Copyright (c) 2013-2026
+* Emmanuel Chaumont Copyright (c) 2013-2027
 *
 * This file is part of MaGE.
 *
